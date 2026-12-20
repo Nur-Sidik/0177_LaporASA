@@ -32,4 +32,15 @@ interface ResourceApiService {
         @Path("id") hotlineId: Int,
         @Body request: HotlineRequest
     ): Response<DataApi<DataHotline>>
+
+    @DELETE("api/hotlines/{id}")
+    suspend fun deleteHotline(
+        @Path("id") hotlineId: Int
+    ): Response<DataApi<Unit>>
+
+    // --- ARTICLES ---
+    @GET("api/articles")
+    suspend fun getArticles(
+        @Query("q") query: String? = null
+    ): Response<DataApi<List<DataArtikel>>>
 }
