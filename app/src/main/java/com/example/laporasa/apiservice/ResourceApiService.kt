@@ -43,4 +43,20 @@ interface ResourceApiService {
     suspend fun getArticles(
         @Query("q") query: String? = null
     ): Response<DataApi<List<DataArtikel>>>
+
+    @POST("api/articles")
+    suspend fun createArticle(
+        @Body request: ArtikelRequest
+    ): Response<DataApi<DataArtikel>>
+
+    @PUT("api/articles/{id}")
+    suspend fun updateArticle(
+        @Path("id") articleId: Int,
+        @Body request: ArtikelRequest
+    ): Response<DataApi<DataArtikel>>
+
+    @DELETE("api/articles/{id}")
+    suspend fun deleteArticle(
+        @Path("id") articleId: Int
+    ): Response<DataApi<Unit>>
 }
