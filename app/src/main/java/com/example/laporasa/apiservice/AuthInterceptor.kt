@@ -8,4 +8,21 @@ class AuthInterceptor(
     private val tokenManager: TokenManager
 ) : Interceptor {
 
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val originalRequest = chain.request()
+        val path = originalRequest.url.encodedPath
+
+        val builder = originalRequest.newBuilder()
+            .header("Accept", "application/json")
+
+        // Endpoint publik autentikasi tidak membawa Access Token
+        if (!isPublicAuthEndpoint(path)) {
+            val accessToken = tokenManager.ambilAccessToken()
+            if (!accessToken.isNullOrBlank()) {
+                builder.header("Authorization", "Bearer $accessToken")
+            }
+        }
+
+        return chain.proceed(builder.build())
+    }
 }
