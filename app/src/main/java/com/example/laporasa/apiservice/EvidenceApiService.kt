@@ -33,4 +33,14 @@ interface EvidenceApiService {
         @Query("q") query: String? = null
     ): Response<DataApi<List<DataBukti>>>
 
+    @PUT("api/evidences/{id}")
+    suspend fun updateEvidence(
+        @Path("id") evidenceId: Int,
+        @Body request: UpdateBuktiRequest
+    ): Response<DataApi<DataBukti>>
+
+    @DELETE("api/evidences/{id}")
+    suspend fun deleteEvidence(
+        @Path("id") evidenceId: Int
+    ): Response<DataApi<Unit>>
 }
