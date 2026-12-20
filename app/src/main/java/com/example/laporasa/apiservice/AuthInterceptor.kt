@@ -25,4 +25,10 @@ class AuthInterceptor(
 
         return chain.proceed(builder.build())
     }
+
+    private fun isPublicAuthEndpoint(path: String): Boolean {
+        return path.endsWith("/api/auth/register") ||
+                path.endsWith("/api/auth/login") ||
+                path.endsWith("/api/auth/refresh")
+    }
 }
