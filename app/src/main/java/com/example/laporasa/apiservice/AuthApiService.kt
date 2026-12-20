@@ -25,4 +25,19 @@ interface AuthApiService {
         @Body request: LoginRequest
     ): Response<DataApi<LoginData>>
 
+    @POST("api/auth/refresh")
+    suspend fun refresh(
+        @Body request: RefreshTokenRequest
+    ): Response<DataApi<RefreshTokenData>>
+
+    // Dipakai sinkron oleh TokenAuthenticator (OkHttp) agar tidak perlu runBlocking
+    @POST("api/auth/refresh")
+    fun refreshTokenCall(
+        @Body request: RefreshTokenRequest
+    ): Call<DataApi<RefreshTokenData>>
+
+    @POST("api/auth/logout")
+    suspend fun logout(
+        @Body request: LogoutRequest
+    ): Response<DataApi<Unit>>
 }
