@@ -15,3 +15,22 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+
+interface EvidenceApiService {
+
+    // Nama part ("file", "report_id", "deskripsi") mengikuti multer & evidenceController backend
+    @Multipart
+    @POST("api/evidences")
+    suspend fun uploadEvidence(
+        @Part file: MultipartBody.Part,
+        @Part("report_id") reportId: RequestBody,
+        @Part("deskripsi") deskripsi: RequestBody
+    ): Response<DataApi<DataBukti>>
+
+    @GET("api/evidences")
+    suspend fun getEvidences(
+        @Query("report_id") reportId: Int? = null,
+        @Query("q") query: String? = null
+    ): Response<DataApi<List<DataBukti>>>
+
+}
