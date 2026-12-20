@@ -82,4 +82,20 @@ class TokenAuthenticator(
             return null
         }
     }
+
+    private fun isNoRefreshEndpoint(path: String): Boolean {
+        return path.endsWith("/api/auth/login") ||
+                path.endsWith("/api/auth/register") ||
+                path.endsWith("/api/auth/refresh")
+    }
+
+    private fun hitungJumlahPercobaan(response: Response): Int {
+        var count = 1
+        var prior = response.priorResponse
+        while (prior != null) {
+            count++
+            prior = prior.priorResponse
+        }
+        return count
+    }
 }
