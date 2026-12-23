@@ -33,3 +33,12 @@ interface ContainerApp {
     val repositoriLog: RepositoriLog
     val repositoriDirektori: RepositoriDirektori
 }
+
+class ContainerAppDefault(context: Context) : ContainerApp {
+
+    private val appContext = context.applicationContext
+
+    override val baseUrl: String = BuildConfig.BASE_URL
+    override val tokenManager: TokenManager = TokenManager(appContext)
+    override val fileStorageHelper: FileStorageHelper = FileStorageHelper(appContext)
+}
