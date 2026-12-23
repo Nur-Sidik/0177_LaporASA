@@ -170,4 +170,46 @@ class TokenManager(context: Context) {
         }
     }
 
+    fun ambilAccessToken(): String? {
+        pastikanDimuat()
+        return _sesiFlow.value.accessToken
+    }
+
+    fun ambilRefreshToken(): String? {
+        pastikanDimuat()
+        return _sesiFlow.value.refreshToken
+    }
+
+    fun ambilRole(): String? {
+        pastikanDimuat()
+        return _sesiFlow.value.role
+    }
+
+    fun ambilUserId(): Int? {
+        pastikanDimuat()
+        return _sesiFlow.value.userId
+    }
+
+    fun ambilInisial(): String? {
+        pastikanDimuat()
+        return _sesiFlow.value.inisial
+    }
+
+    fun hapusSesi() {
+        synchronized(stateLock) {
+            runBlocking(Dispatchers.IO) {
+                dataStore.edit { it.clear() }
+            }
+            _sesiFlow.value = SesiPengguna()
+            sudahDimuat = true
+        }
+    }
+
+    companion object {
+        private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
+        private const val KEY_ALIAS = "laporasa_session_aes256_v1"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_IV_LENGTH = 12
+        private val KEY_SESI_PAYLOAD = stringPreferencesKey("sesi_terenkripsi")
+    }
 }
