@@ -64,4 +64,13 @@ class ContainerAppDefault(context: Context) : ContainerApp {
         )
         .create()
 
+    private val loggingInterceptor = HttpLoggingInterceptor().apply {
+        redactHeader("Authorization")
+        // Pakai BASIC di debug agar upload file 5 MB tidak membebani memori/Logcat
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BASIC
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
+    }
 }
