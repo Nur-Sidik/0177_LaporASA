@@ -39,3 +39,26 @@ data class RegisterData(
 data class LoginRequest(
     val email: String,
     val password: String
+)
+
+data class LoginData(
+    val access_token: String,
+    val refresh_token: String,
+    val token_type: String = "Bearer",
+    val expires_in: Int = 900,
+    val user: DataUser
+)
+
+data class RefreshTokenRequest(
+    val refresh_token: String
+)
+
+data class RefreshTokenData(
+    val access_token: String,
+    val token_type: String = "Bearer",
+    val expires_in: Int = 900
+)
+
+data class LogoutRequest(
+    val refresh_token: String? = null
+)
