@@ -120,4 +120,22 @@ class ContainerAppDefault(context: Context) : ContainerApp {
     private val resourceApiService: ResourceApiService =
         apiRetrofit.create(ResourceApiService::class.java)
 
+    override val repositoriAuth: RepositoriAuth by lazy {
+        RepositoriAuth(authApiService, tokenManager)
+    }
+    override val repositoriAduan: RepositoriAduan by lazy {
+        RepositoriAduan(reportApiService)
+    }
+    override val repositoriBukti: RepositoriBukti by lazy {
+        RepositoriBukti(evidenceApiService, fileStorageHelper, apiOkHttpClient, baseUrl)
+    }
+    override val repositoriPesan: RepositoriPesan by lazy {
+        RepositoriPesan(messageApiService)
+    }
+    override val repositoriLog: RepositoriLog by lazy {
+        RepositoriLog(logApiService)
+    }
+    override val repositoriDirektori: RepositoriDirektori by lazy {
+        RepositoriDirektori(resourceApiService)
+    }
 }
