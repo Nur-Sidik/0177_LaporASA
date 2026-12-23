@@ -90,4 +90,19 @@ class RepositoriAduan(
             }
         }
 
+    suspend fun ubahStatusAduan(
+        reportId: Int,
+        statusTujuan: String,
+        catatan: String
+    ): HasilApi<DataAduan> = withContext(Dispatchers.IO) {
+        PemetaanError.eksekusiApi {
+            reportApiService.updateReportStatus(
+                reportId = reportId,
+                request = UbahStatusRequest(
+                    status = statusTujuan.trim().lowercase(Locale.ROOT),
+                    notes = catatan.trim()
+                )
+            )
+        }
+    }
 }
