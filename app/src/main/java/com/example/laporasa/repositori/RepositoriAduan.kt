@@ -56,4 +56,22 @@ class RepositoriAduan(
             }
         }
 
+    suspend fun perbaruiAduan(
+        reportId: Int,
+        request: AduanRequest
+    ): HasilApi<DataAduan> = withContext(Dispatchers.IO) {
+        PemetaanError.eksekusiApi {
+            reportApiService.updateReport(
+                reportId = reportId,
+                request = request.copy(
+                    judul = request.judul.trim(),
+                    kategori = request.kategori.trim(),
+                    tanggal_kejadian = request.tanggal_kejadian.trim(),
+                    lokasi_kejadian = request.lokasi_kejadian.trim(),
+                    kronologi = request.kronologi.trim()
+                )
+            )
+        }
+    }
+
 }
