@@ -53,4 +53,20 @@ class RepositoriDirektori(
         }
     }
 
+    suspend fun hapusHotline(hotlineId: Int): HasilApi<Unit> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApiTanpaData {
+                resourceApiService.deleteHotline(hotlineId)
+            }
+        }
+
+    // --- ARTICLES ---
+    suspend fun ambilArtikel(query: String? = null): HasilApi<List<DataArtikel>> =
+        withContext(Dispatchers.IO) {
+            val queryBersih = query?.trim()?.takeIf { it.isNotEmpty() }
+            PemetaanError.eksekusiApi {
+                resourceApiService.getArticles(query = queryBersih)
+            }
+        }
+
 }
