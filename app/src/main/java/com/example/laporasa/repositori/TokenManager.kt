@@ -121,4 +121,53 @@ class TokenManager(context: Context) {
             }
         }
     }
+
+    private fun pastikanDimuat() {
+        if (sudahDimuat) return
+        synchronized(stateLock) {
+            if (sudahDimuat) return
+            val hasil = runBlocking(Dispatchers.IO) { bacaDariDisk() }
+            _sesiFlow.value = hasil
+            sudahDimuat = true
+        }
+    }
+
+    /**
+     * Panggil dari SplashViewModel agar pemuatan awal DataStore tidak menahan main thread.
+     */
+    suspend fun muatSesiAwal(): SesiPengguna = withContext(Dispatchers.IO) {
+        pastikanDimuat()
+        _sesiFlow.value
+    }
+
+    fun simpanSesi(
+        accessToken: String,
+        refreshToken: String,
+        role: String,
+        userId: Int,
+        inisial: String
+    ) {
+        synchronized(stateLock) {
+            val baru = SesiPengguna(
+                accessToken = accessToken,
+                refreshToken = refreshToken,
+                role = role,
+                userId = userId,
+                inisial = inisial
+            )
+            simpanKeDiskSinkron(baru)
+            _sesiFlow.value = baru
+            sudahDimuat = true
+        }
+    }
+
+    fun perbaruiAccessToken(accessToken: String) {
+        pastikanDimuat()
+        synchronized(stateLock) {
+            val terbaru = _sesiFlow.value.copy(accessToken = accessToken)
+            simpanKeDiskSinkron(terbaru)
+            _sesiFlow.value = terbaru
+        }
+    }
+
 }
