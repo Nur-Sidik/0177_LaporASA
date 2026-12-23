@@ -21,3 +21,19 @@ data class HotlineRequest(
     val phone_number: String,
     val operational_hours: String
 )
+
+data class DataArtikel(
+    val id: Int,
+    val judul: String,
+    val kategori: String,
+    val konten: String,
+    val author_id: Int,
+    val created_at: String? = null,
+    val updated_at: String? = null
+)
+
+data class ArtikelRequest(
+    val judul: String,
+    val kategori: String,
+    val konten: String
+)
