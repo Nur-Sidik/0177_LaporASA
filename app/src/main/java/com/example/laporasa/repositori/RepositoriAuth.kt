@@ -43,4 +43,32 @@ class RepositoriAuth(
         }
     }
 
+    suspend fun login(
+        email: String,
+        password: String
+    ): HasilApi<LoginData> = withContext(Dispatchers.IO) {
+        val hasil = PemetaanError.eksekusiApi(
+            pesan401Kustom = "Email atau password salah"
+        ) {
+            authApiService.login(
+                LoginRequest(
+                    email = Validator.normalisasiEmail(email),
+                    password = password.trim()
+                )
+            )
+        }
+
+        if (hasil is HasilApi.Sukses) {
+            val data = hasil.data
+            tokenManager.simpanSesi(
+                accessToken = data.access_token,
+                refreshToken = data.refresh_token,
+                role = data.user.role,
+                userId = data.user.id,
+                inisial = data.user.inisial
+            )
+        }
+        hasil
+    }
+
 }
