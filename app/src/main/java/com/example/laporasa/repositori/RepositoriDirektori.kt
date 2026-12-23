@@ -22,4 +22,18 @@ class RepositoriDirektori(
             }
         }
 
+    suspend fun buatHotline(request: HotlineRequest): HasilApi<DataHotline> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApi {
+                resourceApiService.createHotline(
+                    request.copy(
+                        unit_name = request.unit_name.trim(),
+                        kategori = request.kategori.trim(),
+                        phone_number = request.phone_number.trim(),
+                        operational_hours = request.operational_hours.trim()
+                    )
+                )
+            }
+        }
+
 }
