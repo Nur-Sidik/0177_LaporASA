@@ -35,3 +35,21 @@ class RepositoriBukti(
             )
         }
     }
+
+    suspend fun unggahBukti(
+        reportId: Int,
+        uri: Uri,
+        deskripsi: String
+    ): HasilApi<DataBukti> = withContext(Dispatchers.IO) {
+        val deskripsiBersih = deskripsi.trim()
+        val errorDeskripsi = Validator.validasiDeskripsiBukti(deskripsiBersih)
+        if (errorDeskripsi != null) {
+            return@withContext HasilApi.Gagal(
+                kodeHttp = 400,
+                pesan = errorDeskripsi,
+                errorField = mapOf("deskripsi" to errorDeskripsi)
+            )
+        }
+
+
+}
