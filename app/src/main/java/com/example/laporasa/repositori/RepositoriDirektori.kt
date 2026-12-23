@@ -82,4 +82,26 @@ class RepositoriDirektori(
             }
         }
 
+    suspend fun perbaruiArtikel(
+        articleId: Int,
+        request: ArtikelRequest
+    ): HasilApi<DataArtikel> = withContext(Dispatchers.IO) {
+        PemetaanError.eksekusiApi {
+            resourceApiService.updateArticle(
+                articleId = articleId,
+                request = request.copy(
+                    judul = request.judul.trim(),
+                    kategori = request.kategori.trim(),
+                    konten = request.konten.trim()
+                )
+            )
+        }
+    }
+
+    suspend fun hapusArtikel(articleId: Int): HasilApi<Unit> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApiTanpaData {
+                resourceApiService.deleteArticle(articleId)
+            }
+        }
 }
