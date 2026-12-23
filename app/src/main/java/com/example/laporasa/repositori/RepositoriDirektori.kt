@@ -69,4 +69,17 @@ class RepositoriDirektori(
             }
         }
 
+    suspend fun buatArtikel(request: ArtikelRequest): HasilApi<DataArtikel> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApi {
+                resourceApiService.createArticle(
+                    request.copy(
+                        judul = request.judul.trim(),
+                        kategori = request.kategori.trim(),
+                        konten = request.konten.trim()
+                    )
+                )
+            }
+        }
+
 }
