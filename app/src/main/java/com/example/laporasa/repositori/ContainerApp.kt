@@ -41,4 +41,27 @@ class ContainerAppDefault(context: Context) : ContainerApp {
     override val baseUrl: String = BuildConfig.BASE_URL
     override val tokenManager: TokenManager = TokenManager(appContext)
     override val fileStorageHelper: FileStorageHelper = FileStorageHelper(appContext)
+
+    /**
+     * Serializer khusus LogRequest agar saat mengosongkan jadwal pendampingan pada
+     * edit draf, key "next_schedule": null tetap terkirim (backend memeriksa !== undefined).
+     */
+    private val gson: Gson = GsonBuilder()
+        .registerTypeAdapter(
+            LogRequest::class.java,
+            JsonSerializer<LogRequest> { src, _, _ ->
+                JsonObject().apply {
+                    addProperty("action_taken", src.action_taken)
+                    addProperty("notes", src.notes)
+                    if (src.next_schedule == null) {
+                        add("next_schedule", JsonNull.INSTANCE)
+                    } else {
+                        addProperty("next_schedule", src.next_schedule)
+                    }
+                    addProperty("is_draft", src.is_draft)
+                }
+            },
+        )
+        .create()
+
 }
