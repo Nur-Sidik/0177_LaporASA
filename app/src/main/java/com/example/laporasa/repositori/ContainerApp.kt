@@ -73,4 +73,19 @@ class ContainerAppDefault(context: Context) : ContainerApp {
             HttpLoggingInterceptor.Level.NONE
         }
     }
+
+    // Client terpisah tanpa AuthInterceptor & TokenAuthenticator khusus endpoint refresh
+    private val refreshOkHttpClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .addInterceptor(loggingInterceptor)
+        .build()
+
+    private val refreshRetrofit: Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(refreshOkHttpClient)
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+
 }
