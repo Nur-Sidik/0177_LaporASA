@@ -92,4 +92,12 @@ class RepositoriBukti(
             }
         }
 
+    suspend fun simpanSalinanDariUri(
+        uri: Uri,
+        namaTujuan: String? = null
+    ): HasilApi<DataBerkasLokal> = fileStorageHelper.simpanSalinanDariUri(uri, namaTujuan)
+
+    suspend fun simpanSalinanDariServer(bukti: DataBukti): HasilApi<DataBerkasLokal> =
+        fileStorageHelper.simpanSalinanDariServer(okHttpClient, baseUrl, bukti)
+
 }
