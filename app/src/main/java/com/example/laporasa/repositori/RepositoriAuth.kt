@@ -71,4 +71,15 @@ class RepositoriAuth(
         hasil
     }
 
+    suspend fun logout(): HasilApi<Unit> = withContext(Dispatchers.IO) {
+        val refreshToken = tokenManager.ambilRefreshToken()
+        try {
+            PemetaanError.eksekusiApiTanpaData {
+                authApiService.logout(LogoutRequest(refresh_token = refreshToken))
+            }
+        } finally {
+            // Sesi lokal wajib dibersihkan meski server sedang tidak terjangkau
+            tokenManager.hapusSesi()
+        }
+    }
 }
