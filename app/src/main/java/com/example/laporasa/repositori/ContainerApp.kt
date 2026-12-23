@@ -107,4 +107,17 @@ class ContainerAppDefault(context: Context) : ContainerApp {
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
 
+    private val authApiService: AuthApiService =
+        apiRetrofit.create(AuthApiService::class.java)
+    private val reportApiService: ReportApiService =
+        apiRetrofit.create(ReportApiService::class.java)
+    private val evidenceApiService: EvidenceApiService =
+        apiRetrofit.create(EvidenceApiService::class.java)
+    private val messageApiService: MessageApiService =
+        apiRetrofit.create(MessageApiService::class.java)
+    private val logApiService: LogApiService =
+        apiRetrofit.create(LogApiService::class.java)
+    private val resourceApiService: ResourceApiService =
+        apiRetrofit.create(ResourceApiService::class.java)
+
 }
