@@ -51,5 +51,26 @@ class RepositoriBukti(
             )
         }
 
+        val hasilSiap = fileStorageHelper.siapkanBerkasUntukUpload(uri)
+        if (hasilSiap is HasilApi.Gagal) return@withContext hasilSiap
+
+        val siap = (hasilSiap as HasilApi.Sukses).data
+        try {
+            val fileBody = siap.fileTemp.asRequestBody(siap.mimeType.toMediaType())
+            val filePart = MultipartBody.Part.createFormData("file", siap.namaAsli, fileBody)
+            val reportIdBody = reportId.toString().toRequestBody("text/plain".toMediaType())
+            val deskripsiBody = deskripsiBersih.toRequestBody("text/plain".toMediaType())
+
+            PemetaanError.eksekusiApi {
+                evidenceApiService.uploadEvidence(
+                    file = filePart,
+                    reportId = reportIdBody,
+                    deskripsi = deskripsiBody
+                )
+            }
+        } finally {
+            siap.fileTemp.delete()
+        }
+    }
 
 }
