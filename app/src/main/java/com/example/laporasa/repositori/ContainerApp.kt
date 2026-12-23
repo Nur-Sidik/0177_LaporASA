@@ -101,4 +101,10 @@ class ContainerAppDefault(context: Context) : ContainerApp {
         .addInterceptor(loggingInterceptor)
         .build()
 
+    private val apiRetrofit: Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(apiOkHttpClient)
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+
 }
