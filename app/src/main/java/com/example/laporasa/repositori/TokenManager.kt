@@ -40,4 +40,34 @@ data class SesiPengguna(
                 !role.isNullOrBlank()
 }
 
+class TokenManager(context: Context) {
+
+    private val dataStore: DataStore<Preferences> = context.applicationContext.sesiDataStore
+    private val gson = Gson()
+    private val stateLock = Any()
+
+    private val _sesiFlow = MutableStateFlow(SesiPengguna())
+    val sesiFlow: StateFlow<SesiPengguna> = _sesiFlow.asStateFlow()
+
+    @Volatile
+    private var sudahDimuat = false
+
+    private fun ambilAtauBuatKunci(): SecretKey {
+        val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
+        val existing = keyStore.getKey(KEY_ALIAS, null) as? SecretKey
+        if (existing != null) return existing
+
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER)
+        val spec = KeyGenParameterSpec.Builder(
+            KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .setRandomizedEncryptionRequired(true)
+            .build()
+        generator.init(spec)
+        return generator.generateKey()
+    }
 }
