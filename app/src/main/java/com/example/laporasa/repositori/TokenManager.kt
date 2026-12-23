@@ -22,3 +22,22 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+
+private val Context.sesiDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "laporasa_secure_session"
+)
+
+data class SesiPengguna(
+    val accessToken: String? = null,
+    val refreshToken: String? = null,
+    val role: String? = null,
+    val userId: Int? = null,
+    val inisial: String? = null
+) {
+    val sudahLogin: Boolean
+        get() = !accessToken.isNullOrBlank() &&
+                !refreshToken.isNullOrBlank() &&
+                !role.isNullOrBlank()
+}
+
+}
