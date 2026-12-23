@@ -73,4 +73,23 @@ class RepositoriBukti(
         }
     }
 
+    suspend fun perbaruiDeskripsiBukti(
+        evidenceId: Int,
+        deskripsi: String
+    ): HasilApi<DataBukti> = withContext(Dispatchers.IO) {
+        PemetaanError.eksekusiApi {
+            evidenceApiService.updateEvidence(
+                evidenceId = evidenceId,
+                request = UpdateBuktiRequest(deskripsi = deskripsi.trim())
+            )
+        }
+    }
+
+    suspend fun hapusBukti(evidenceId: Int): HasilApi<Unit> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApiTanpaData {
+                evidenceApiService.deleteEvidence(evidenceId)
+            }
+        }
+
 }
