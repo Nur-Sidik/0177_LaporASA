@@ -32,3 +32,32 @@ object StatusAduan {
         else -> status
     }
 }
+
+data class DataAduan(
+    val id: Int,
+    val ticket_code: String,
+    val reporter_id: Int,
+    val handler_id: Int? = null,
+    val judul: String,
+    val kategori: String,
+    val tanggal_kejadian: String,
+    val lokasi_kejadian: String,
+    val kronologi: String,
+    @field:JsonAdapter(BooleanIntTypeAdapter::class)
+    val is_anonymous: Boolean = true,
+    val status: String = StatusAduan.SUBMITTED,
+    val created_at: String? = null,
+    val updated_at: String? = null,
+    val reporter: DataPenggunaRingkas? = null,
+    val handler: DataPenggunaRingkas? = null,
+    val evidences: List<DataBukti>? = null
+) {
+    /**
+     * Aturan F4: di sisi SATGAS_BEM, identitas pelapor ditampilkan
+     * sebagai inisial / kode tiket meskipun backend mengirim nama asli.
+     */
+    fun identitasPelaporUntukSatgas(): String {
+        val inisial = reporter?.inisial?.takeIf { it.isNotBlank() }
+        return if (inisial != null) "Pelapor $inisial" else "Tiket $ticket_code"
+    }
+}
