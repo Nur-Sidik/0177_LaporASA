@@ -61,3 +61,17 @@ data class DataAduan(
         return if (inisial != null) "Pelapor $inisial" else "Tiket $ticket_code"
     }
 }
+
+data class AduanRequest(
+    val judul: String,
+    val kategori: String,
+    val tanggal_kejadian: String,
+    val lokasi_kejadian: String,
+    val kronologi: String,
+    val is_anonymous: Boolean = true
+)
+
+data class UbahStatusRequest(
+    val status: String,
+    val notes: String
+)
