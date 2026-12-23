@@ -9,3 +9,29 @@ import com.example.laporasa.util.PemetaanError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+
+class RepositoriAduan(
+    private val reportApiService: ReportApiService
+) {
+    suspend fun ambilDaftarAduan(
+        query: String? = null,
+        status: String? = null,
+        page: Int = 1,
+        limit: Int = 20
+    ): HasilApi<List<DataAduan>> = withContext(Dispatchers.IO) {
+        val queryBersih = query?.trim()?.takeIf { it.isNotEmpty() }
+        val statusBersih = status?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
+        val pageValid = page.coerceAtLeast(1)
+        val limitValid = limit.coerceIn(1, 20)
+
+        PemetaanError.eksekusiApi {
+            reportApiService.getReports(
+                query = queryBersih,
+                status = statusBersih,
+                page = pageValid,
+                limit = limitValid
+            )
+        }
+    }
+
+}
