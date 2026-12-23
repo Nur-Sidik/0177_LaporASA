@@ -70,4 +70,29 @@ class TokenManager(context: Context) {
         generator.init(spec)
         return generator.generateKey()
     }
+
+    private fun enkripsi(plainText: String): String {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, ambilAtauBuatKunci())
+        val iv = cipher.iv
+        val cipherBytes = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
+        val gabungan = ByteArray(iv.size + cipherBytes.size)
+        System.arraycopy(iv, 0, gabungan, 0, iv.size)
+        System.arraycopy(cipherBytes, 0, gabungan, iv.size, cipherBytes.size)
+        return Base64.encodeToString(gabungan, Base64.NO_WRAP)
+    }
+
+    private fun dekripsi(encoded: String): String? {
+        return try {
+            val gabungan = Base64.decode(encoded, Base64.NO_WRAP)
+            if (gabungan.size <= GCM_IV_LENGTH) return null
+            val iv = gabungan.copyOfRange(0, GCM_IV_LENGTH)
+            val cipherBytes = gabungan.copyOfRange(GCM_IV_LENGTH, gabungan.size)
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, ambilAtauBuatKunci(), GCMParameterSpec(128, iv))
+            String(cipher.doFinal(cipherBytes), Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
+    }
 }
