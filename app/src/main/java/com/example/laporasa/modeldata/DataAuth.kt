@@ -24,3 +24,18 @@ data class DataPenggunaRingkas(
     val nama_lengkap: String? = null,
     val role: String? = null
 )
+
+data class RegisterRequest(
+    val nim: String,
+    val nama_lengkap: String,
+    val email: String,
+    val password: String
+)
+
+data class RegisterData(
+    val user: DataUser
+)
+
+data class LoginRequest(
+    val email: String,
+    val password: String
