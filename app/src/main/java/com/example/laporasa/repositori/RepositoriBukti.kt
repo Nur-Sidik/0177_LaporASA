@@ -100,4 +100,12 @@ class RepositoriBukti(
     suspend fun simpanSalinanDariServer(bukti: DataBukti): HasilApi<DataBerkasLokal> =
         fileStorageHelper.simpanSalinanDariServer(okHttpClient, baseUrl, bukti)
 
+    suspend fun simpanTandaTerimaTiket(aduan: DataAduan): HasilApi<DataBerkasLokal> =
+        fileStorageHelper.simpanTandaTerimaTiket(aduan)
+
+    fun ambilDaftarBerkasLokal(): List<DataBerkasLokal> =
+        fileStorageHelper.ambilDaftarBerkasLokal()
+
+    fun hapusBerkasLokal(pathAbsolut: String): Boolean =
+        fileStorageHelper.hapusBerkasLokal(pathAbsolut)
 }
