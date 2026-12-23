@@ -81,4 +81,13 @@ class RepositoriAduan(
             }
         }
 
+    suspend fun klaimAduan(reportId: Int): HasilApi<DataAduan> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApi(
+                pesan409Kustom = "Kasus ini sudah diklaim oleh staf advokasi lain."
+            ) {
+                reportApiService.claimReport(reportId)
+            }
+        }
+
 }
