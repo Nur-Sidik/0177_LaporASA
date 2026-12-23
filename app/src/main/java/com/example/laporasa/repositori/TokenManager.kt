@@ -95,4 +95,30 @@ class TokenManager(context: Context) {
             null
         }
     }
+
+    private suspend fun bacaDariDisk(): SesiPengguna {
+        val prefs = dataStore.data.first()
+        val payloadTerenkripsi = prefs[KEY_SESI_PAYLOAD] ?: return SesiPengguna()
+        val json = dekripsi(payloadTerenkripsi)
+        if (json.isNullOrBlank()) {
+            // Payload rusak atau kunci keystore berubah -> bersihkan agar user bisa login ulang aman
+            dataStore.edit { it.remove(KEY_SESI_PAYLOAD) }
+            return SesiPengguna()
+        }
+        return try {
+            gson.fromJson(json, SesiPengguna::class.java) ?: SesiPengguna()
+        } catch (_: Exception) {
+            dataStore.edit { it.remove(KEY_SESI_PAYLOAD) }
+            SesiPengguna()
+        }
+    }
+
+    private fun simpanKeDiskSinkron(sesi: SesiPengguna) {
+        val payloadTerenkripsi = enkripsi(gson.toJson(sesi))
+        runBlocking(Dispatchers.IO) {
+            dataStore.edit { prefs ->
+                prefs[KEY_SESI_PAYLOAD] = payloadTerenkripsi
+            }
+        }
+    }
 }
