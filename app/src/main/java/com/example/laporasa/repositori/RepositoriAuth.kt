@@ -12,3 +12,35 @@ import com.example.laporasa.util.Validator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+
+class RepositoriAuth(
+    private val authApiService: AuthApiService,
+    private val tokenManager: TokenManager
+) {
+    val sesiFlow: StateFlow<SesiPengguna> = tokenManager.sesiFlow
+
+    suspend fun muatSesiAwal(): SesiPengguna = tokenManager.muatSesiAwal()
+
+    fun ambilSesiSaatIni(): SesiPengguna = tokenManager.sesiFlow.value
+
+    suspend fun register(
+        nim: String,
+        namaLengkap: String,
+        email: String,
+        password: String
+    ): HasilApi<RegisterData> = withContext(Dispatchers.IO) {
+        PemetaanError.eksekusiApi(
+            pesan409Kustom = "Email atau NIM sudah terdaftar"
+        ) {
+            authApiService.register(
+                RegisterRequest(
+                    nim = nim.trim(),
+                    nama_lengkap = namaLengkap.trim(),
+                    email = Validator.normalisasiEmail(email),
+                    password = password.trim()
+                )
+            )
+        }
+    }
+
+}
