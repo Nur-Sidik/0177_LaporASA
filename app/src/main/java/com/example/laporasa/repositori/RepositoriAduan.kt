@@ -74,4 +74,11 @@ class RepositoriAduan(
         }
     }
 
+    suspend fun hapusAduan(reportId: Int): HasilApi<Unit> =
+        withContext(Dispatchers.IO) {
+            PemetaanError.eksekusiApiTanpaData {
+                reportApiService.deleteReport(reportId)
+            }
+        }
+
 }
