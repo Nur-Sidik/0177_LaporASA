@@ -88,4 +88,17 @@ class ContainerAppDefault(context: Context) : ContainerApp {
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
 
+    private val refreshAuthApiService: AuthApiService =
+        refreshRetrofit.create(AuthApiService::class.java)
+
+    // Client utama dengan Bearer header otomatis dan single-flight refresh token
+    private val apiOkHttpClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(AuthInterceptor(tokenManager))
+        .authenticator(TokenAuthenticator(tokenManager, refreshAuthApiService))
+        .addInterceptor(loggingInterceptor)
+        .build()
+
 }
