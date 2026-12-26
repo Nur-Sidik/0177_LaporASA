@@ -168,6 +168,51 @@ fun HalamanFormLog(
                     onUlangi = onKembali
                 )
             }
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (!uiState.pesanError.isNullOrBlank()) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer
+                        ) {
+                            Text(
+                                text = uiState.pesanError.orEmpty(),
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
+
+                    TextFieldValidasi(
+                        label = "Ringkasan Tindakan",
+                        value = uiState.actionTaken,
+                        onValueChange = viewModel::ubahActionTaken,
+                        errorText = uiState.errorField["action_taken"],
+                        helperText = "${uiState.actionTaken.trim().length}/${Validator.MAKS_RINGKASAN_LOG} karakter",
+                        enabled = !uiState.sedangMemproses
+                    )
+
+                    TextFieldValidasi(
+                        label = "Catatan Penanganan",
+                        value = uiState.notes,
+                        onValueChange = viewModel::ubahNotes,
+                        errorText = uiState.errorField["notes"],
+                        enabled = !uiState.sedangMemproses,
+                        singleLine = false,
+                        minLines = 4
+                    )
+
+            }
         }
     }
 }
