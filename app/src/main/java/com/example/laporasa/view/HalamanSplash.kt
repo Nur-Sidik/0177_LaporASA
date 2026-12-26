@@ -24,3 +24,24 @@ import androidx.compose.ui.unit.dp
 import com.example.laporasa.modeldata.PeranPengguna
 import com.example.laporasa.uicontroller.route.DestinasiNavigasi
 import com.example.laporasa.viewmodel.SesiUiState
+
+@Composable
+fun HalamanSplash(
+    sesiUiState: SesiUiState,
+    onArahkan: (String) -> Unit
+) {
+    LaunchedEffect(
+        sesiUiState.memuatAwal,
+        sesiUiState.sesi.sudahLogin,
+        sesiUiState.sesi.role
+    ) {
+        if (!sesiUiState.memuatAwal) {
+            val tujuan = when {
+                !sesiUiState.sesi.sudahLogin -> DestinasiNavigasi.LOGIN
+                sesiUiState.sesi.role == PeranPengguna.SATGAS_BEM -> DestinasiNavigasi.BERANDA_SATGAS
+                else -> DestinasiNavigasi.BERANDA_MAHASISWA
+            }
+            onArahkan(tujuan)
+        }
+    }
+}
