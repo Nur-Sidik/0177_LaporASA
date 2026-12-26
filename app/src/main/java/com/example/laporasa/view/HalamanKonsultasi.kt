@@ -74,3 +74,19 @@ import com.example.laporasa.view.komponen.TampilanLoading
 import com.example.laporasa.viewmodel.KonsultasiViewModel
 import com.example.laporasa.viewmodel.PenyediaViewModel
 import com.example.laporasa.viewmodel.PesanGagalLokal
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanKonsultasi(
+    onKembali: () -> Unit,
+    onBukaHotline: () -> Unit,
+    viewModel: KonsultasiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val listState = rememberLazyListState()
+    var pesanAkanDitarik by remember { mutableStateOf<DataPesan?>(null) }
+    var sudahLewatiResumeAwal by remember { mutableStateOf(false) }
+
+}
