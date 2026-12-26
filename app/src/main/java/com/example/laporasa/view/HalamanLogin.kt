@@ -46,3 +46,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.laporasa.view.komponen.TextFieldValidasi
 import com.example.laporasa.viewmodel.LoginViewModel
 import com.example.laporasa.viewmodel.PenyediaViewModel
+
+@Composable
+fun HalamanLogin(
+    onSuksesLogin: (String) -> Unit,
+    onKeRegister: () -> Unit,
+    pesanAwal: String? = null,
+    onKonsumsiPesanAwal: () -> Unit = {},
+    viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+}
