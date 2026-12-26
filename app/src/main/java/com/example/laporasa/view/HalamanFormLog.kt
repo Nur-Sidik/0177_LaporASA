@@ -60,3 +60,54 @@ import com.example.laporasa.viewmodel.PenyediaViewModel
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanFormLog(
+    onKembali: () -> Unit,
+    onBerhasilSimpan: () -> Unit,
+    viewModel: LinimasaViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var tampilDatePicker by remember { mutableStateOf(false) }
+    var tampilTimePicker by remember { mutableStateOf(false) }
+
+    if (tampilDatePicker) {
+        val millisAwal = remember(uiState.tanggalJadwal) {
+            uiState.tanggalJadwal
+                ?.atStartOfDay(ZoneId.of("UTC"))
+                ?.toInstant()
+                ?.toEpochMilli()
+        }
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = millisAwal,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val hariDipilih = Instant.ofEpochMilli(utcTimeMillis)
+                        .atZone(ZoneId.of("UTC"))
+                        .toLocalDate()
+                    return !hariDipilih.isBefore(FormatTanggal.tanggalHariIniWib())
+                }
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { tampilDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            viewModel.pilihTanggalJadwalMillis(millis)
+                        }
+                        tampilDatePicker = false
+                    }
+                ) { Text(text = "Pilih") }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilDatePicker = false }) { Text(text = "Batal") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+}
