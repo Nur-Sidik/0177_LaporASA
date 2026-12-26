@@ -110,4 +110,64 @@ fun HalamanFormLog(
         }
     }
 
+    if (tampilTimePicker) {
+        val timeState = rememberTimePickerState(
+            initialHour = uiState.jamJadwal ?: 9,
+            initialMinute = uiState.menitJadwal ?: 0,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { tampilTimePicker = false },
+            title = { Text(text = "Pilih Waktu Pendampingan") },
+            text = { TimePicker(state = timeState) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.pilihWaktuJadwal(timeState.hour, timeState.minute)
+                        tampilTimePicker = false
+                    }
+                ) { Text(text = "Pilih") }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilTimePicker = false }) { Text(text = "Batal") }
+            }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = if (uiState.modeEdit) "Edit Draf Log" else "Tambah Log Penanganan") },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onKembali,
+                        enabled = !uiState.sedangMemproses
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Kembali"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        when {
+            uiState.sedangMemuat -> {
+                TampilanLoading(
+                    modifier = Modifier.padding(innerPadding),
+                    pesan = "Memuat data log..."
+                )
+            }
+            uiState.tidakDiizinkan -> {
+                TampilanError(
+                    modifier = Modifier.padding(innerPadding),
+                    judul = "Akses Ditolak",
+                    pesan = uiState.pesanError ?: "Anda tidak memiliki izin mengubah log ini.",
+                    labelUlangi = "Kembali",
+                    onUlangi = onKembali
+                )
+            }
+        }
+    }
 }
