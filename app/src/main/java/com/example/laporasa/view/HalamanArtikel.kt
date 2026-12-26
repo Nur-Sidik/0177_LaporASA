@@ -118,4 +118,181 @@ fun HalamanArtikel(
             onBatal = { artikelAkanDihapus = null }
         )
     }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = "Edukasi & Informasi") },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Kembali"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.muatArtikel() }) {
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Muat ulang")
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            if (uiState.bolehKelola) {
+                FloatingActionButton(onClick = onTambahArtikel) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = "Tambah artikel")
+                }
+            }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                KomponenSearchBar(
+                    query = uiState.query,
+                    onQueryChange = viewModel::ubahQuery,
+                    placeholder = "Cari judul atau kategori artikel...",
+                    onCari = { viewModel.muatArtikel() }
+                )
+            }
+
+            PullToRefreshBox(
+                isRefreshing = uiState.sedangMemuat && uiState.daftarArtikel.isNotEmpty(),
+                onRefresh = { viewModel.muatArtikel() },
+                modifier = Modifier.weight(1f)
+            ) {
+                when {
+                    uiState.sedangMemuat && uiState.daftarArtikel.isEmpty() -> {
+                        TampilanLoading(pesan = "Memuat artikel edukasi...")
+                    }
+                    !uiState.pesanError.isNullOrBlank() && uiState.daftarArtikel.isEmpty() -> {
+                        TampilanError(
+                            pesan = uiState.pesanError.orEmpty(),
+                            onUlangi = { viewModel.muatArtikel() }
+                        )
+                    }
+                    uiState.daftarArtikel.isEmpty() -> {
+                        TampilanKosong(
+                            judul = "Belum ada artikel",
+                            deskripsi = if (uiState.query.isNotBlank()) {
+                                "Tidak ada artikel yang cocok dengan kata kunci."
+                            } else {
+                                "Artikel seputar regulasi, hak korban, dan alur pelaporan akan tampil di sini."
+                            },
+                            ikon = Icons.Default.MenuBook
+                        )
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 4.dp,
+                                bottom = 88.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(uiState.daftarArtikel, key = { it.id }) { artikel ->
+                                OutlinedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onBukaDetail(artikel.id) }
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.primaryContainer
+                                            ) {
+                                                Text(
+                                                    text = artikel.kategori,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                            Text(
+                                                text = FormatTanggal.formatTanggalTampilan(artikel.created_at),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Text(
+                                            text = artikel.judul,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = artikel.konten,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 3,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+
+                                        if (uiState.bolehKelola) {
+                                            HorizontalDivider()
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.End
+                                            ) {
+                                                TextButton(
+                                                    onClick = { onEditArtikel(artikel.id) },
+                                                    enabled = !uiState.sedangMengirim
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Edit,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(text = "Edit")
+                                                }
+                                                TextButton(
+                                                    onClick = { artikelAkanDihapus = artikel },
+                                                    enabled = !uiState.sedangMengirim
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Delete,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp),
+                                                        tint = MaterialTheme.colorScheme.error
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = "Hapus",
+                                                        color = MaterialTheme.colorScheme.error
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
