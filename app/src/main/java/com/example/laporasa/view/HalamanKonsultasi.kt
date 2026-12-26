@@ -350,4 +350,20 @@ private fun GelembungPesan(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = alignment
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 300.dp),
+            shape = RoundedCornerShape(
+                topStart = 14.dp,
+                topEnd = 14.dp,
+                bottomStart = if (adalahMilikku) 14.dp else 4.dp,
+                bottomEnd = if (adalahMilikku) 4.dp else 14.dp
+            ),
+            color = warnaLatar
+        ) {
+        }
+    }
 }
