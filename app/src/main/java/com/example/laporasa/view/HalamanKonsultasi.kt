@@ -364,6 +364,83 @@ private fun GelembungPesan(
             ),
             color = warnaLatar
         ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val labelPengirim = when {
+                    pesan.is_auto_reply -> "Pesan Otomatis Sistem"
+                    adalahMilikku -> "Anda"
+                    else -> pesan.sender?.inisial?.takeIf { it.isNotBlank() } ?: "Pengirim"
+                }
+                Text(
+                    text = labelPengirim,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = warnaTeks
+                )
+
+                Text(
+                    text = if (pesan.is_deleted) "Pesan telah ditarik." else pesan.message_text,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontStyle = if (pesan.is_deleted) FontStyle.Italic else FontStyle.Normal
+                    ),
+                    color = warnaTeks
+                )
+
+                if (pesan.is_auto_reply && !pesan.is_deleted) {
+                    OutlinedButton(
+                        onClick = onBukaHotline,
+                        modifier = Modifier.padding(top = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Call,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Buka Kontak Darurat")
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = FormatTanggal.formatJamPesan(pesan.created_at),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = warnaTeks.copy(alpha = 0.8f)
+                    )
+                    if (adalahMilikku && !pesan.is_deleted) {
+                        Icon(
+                            imageVector = if (pesan.is_read) Icons.Default.DoneAll else Icons.Default.Done,
+                            contentDescription = if (pesan.is_read) "Sudah dibaca" else "Terkirim",
+                            modifier = Modifier.size(14.dp),
+                            tint = if (pesan.is_read) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                warnaTeks.copy(alpha = 0.7f)
+                            }
+                        )
+                    }
+                    if (bolehTarik) {
+                        IconButton(
+                            onClick = onTarik,
+                            modifier = Modifier.size(22.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DeleteOutline,
+                                contentDescription = "Tarik pesan",
+                                modifier = Modifier.size(15.dp),
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
