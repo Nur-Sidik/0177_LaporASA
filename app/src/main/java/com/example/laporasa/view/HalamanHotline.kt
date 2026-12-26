@@ -67,3 +67,62 @@ import com.example.laporasa.view.komponen.TampilanLoading
 import com.example.laporasa.viewmodel.HotlineViewModel
 import com.example.laporasa.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanHotline(
+    onKembali: () -> Unit,
+    onTambahHotline: () -> Unit,
+    onEditHotline: (Int) -> Unit,
+    viewModel: HotlineViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var sudahLewatiResumeAwal by remember { mutableStateOf(false) }
+    var hotlineAkanDihapus by remember { mutableStateOf<DataHotline?>(null) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (sudahLewatiResumeAwal) {
+                    viewModel.muatHotline()
+                } else {
+                    sudahLewatiResumeAwal = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(uiState.pesanInfo, uiState.pesanError) {
+        val info = uiState.pesanInfo
+        val err = uiState.pesanError
+        if (!info.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(info)
+            viewModel.bersihkanPesan()
+        } else if (!err.isNullOrBlank() && uiState.daftarHotline.isNotEmpty()) {
+            snackbarHostState.showSnackbar(err)
+            viewModel.bersihkanPesan()
+        }
+    }
+
+    hotlineAkanDihapus?.let { target ->
+        DialogKonfirmasi(
+            judul = "Hapus Kontak Darurat?",
+            pesan = "Unit \"${target.unit_name}\" akan dihapus dari direktori layanan.",
+            labelKonfirmasi = "Ya, Hapus",
+            berbahaya = true,
+            sedangMemproses = uiState.sedangMengirim,
+            onKonfirmasi = {
+                viewModel.hapusHotline(target.id)
+                hotlineAkanDihapus = null
+            },
+            onBatal = { hotlineAkanDihapus = null }
+        )
+    }
+
+}
