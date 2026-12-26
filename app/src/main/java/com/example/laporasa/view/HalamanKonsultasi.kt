@@ -89,4 +89,49 @@ fun HalamanKonsultasi(
     var pesanAkanDitarik by remember { mutableStateOf<DataPesan?>(null) }
     var sudahLewatiResumeAwal by remember { mutableStateOf(false) }
 
+    // Aturan F6: polling 3 detik hanya berjalan saat layar aktif (ON_RESUME..ON_PAUSE)
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    if (sudahLewatiResumeAwal) {
+                        viewModel.muatUlangPenuh(tampilkanLoading = false)
+                    } else {
+                        sudahLewatiResumeAwal = true
+                    }
+                    viewModel.mulaiPolling()
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    viewModel.hentikanPolling()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            viewModel.hentikanPolling()
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(uiState.pesanInfo, uiState.pesanError) {
+        val info = uiState.pesanInfo
+        val err = uiState.pesanError
+        if (!info.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(info)
+            viewModel.bersihkanPesan()
+        } else if (!err.isNullOrBlank() && (uiState.daftarPesan.isNotEmpty() || uiState.aduan != null)) {
+            snackbarHostState.showSnackbar(err)
+            viewModel.bersihkanPesan()
+        }
+    }
+
+    val totalItemDaftar = uiState.daftarTampil.size +
+            if (uiState.hasilPencarian == null) uiState.pesanGagalList.size else 0
+    LaunchedEffect(totalItemDaftar, uiState.hasilPencarian == null) {
+        if (uiState.hasilPencarian == null && totalItemDaftar > 0) {
+            listState.animateScrollToItem(totalItemDaftar - 1)
+        }
+    }
+
 }
