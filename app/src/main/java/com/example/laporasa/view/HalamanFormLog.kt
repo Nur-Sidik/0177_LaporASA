@@ -242,6 +242,51 @@ fun HalamanFormLog(
                                 }
                             }
 
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = { tampilDatePicker = true },
+                                    enabled = !uiState.sedangMemproses,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.DateRange,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = uiState.tanggalJadwal?.let {
+                                            FormatTanggal.formatTanggalTampilan(FormatTanggal.keTanggalApi(it))
+                                        } ?: "Pilih Tanggal"
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = { tampilTimePicker = true },
+                                    enabled = !uiState.sedangMemproses && uiState.tanggalJadwal != null,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Schedule,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    val teksJam = if (uiState.jamJadwal != null && uiState.menitJadwal != null) {
+                                        String.format(
+                                            Locale.ROOT,
+                                            "%02d:%02d WIB",
+                                            uiState.jamJadwal,
+                                            uiState.menitJadwal
+                                        )
+                                    } else {
+                                        "Pilih Jam"
+                                    }
+                                    Text(text = teksJam)
+                                }
+                            }
                 }
             }
         }
