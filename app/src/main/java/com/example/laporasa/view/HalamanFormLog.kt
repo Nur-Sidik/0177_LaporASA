@@ -287,6 +287,78 @@ fun HalamanFormLog(
                                     Text(text = teksJam)
                                 }
                             }
+
+                            val errJadwal = uiState.errorField["next_schedule"]
+                            if (!errJadwal.isNullOrBlank()) {
+                                Text(
+                                    text = errJadwal,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            } else {
+                                Text(
+                                    text = "Pilih tanggal terlebih dahulu. Jadwal tidak boleh pada waktu yang sudah lewat.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = "Simpan sebagai Draf",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    text = "Draf masih bisa diedit atau dihapus. Jika dinonaktifkan, log bersifat permanen dan terlihat oleh pelapor.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.simpanSebagaiDraf,
+                                onCheckedChange = viewModel::ubahSimpanSebagaiDraf,
+                                enabled = !uiState.sedangMemproses
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Button(
+                        onClick = { viewModel.simpanLog(onBerhasilSimpan) },
+                        enabled = !uiState.sedangMemproses,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                    ) {
+                        if (uiState.sedangMemproses) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = "Menyimpan...")
+                        } else {
+                            Text(
+                                text = when {
+                                    uiState.simpanSebagaiDraf -> "Simpan Draf"
+                                    uiState.modeEdit -> "Terbitkan Log Resmi"
+                                    else -> "Simpan Log Resmi"
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
