@@ -55,4 +55,23 @@ fun HalamanLogin(
     onKonsumsiPesanAwal: () -> Unit = {},
     viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+    val focusManager = LocalFocusManager.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.loginBerhasilRole) {
+        val role = uiState.loginBerhasilRole
+        if (!role.isNullOrBlank()) {
+            onSuksesLogin(role)
+            viewModel.konsumsiNavigasiLogin()
+        }
+    }
+
+    LaunchedEffect(pesanAwal) {
+        if (!pesanAwal.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(pesanAwal)
+            onKonsumsiPesanAwal()
+        }
+    }
+
 }
