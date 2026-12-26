@@ -327,3 +327,27 @@ fun HalamanKonsultasi(
         }
     }
 }
+
+@Composable
+private fun GelembungPesan(
+    pesan: DataPesan,
+    adalahMilikku: Boolean,
+    bolehTarik: Boolean,
+    onTarik: () -> Unit,
+    onBukaHotline: () -> Unit
+) {
+    val alignment = if (adalahMilikku) Arrangement.End else Arrangement.Start
+    val warnaLatar = when {
+        pesan.is_deleted -> MaterialTheme.colorScheme.surfaceContainerHigh
+        pesan.is_auto_reply -> MaterialTheme.colorScheme.secondaryContainer
+        adalahMilikku -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val warnaTeks = when {
+        pesan.is_deleted -> MaterialTheme.colorScheme.onSurfaceVariant
+        pesan.is_auto_reply -> MaterialTheme.colorScheme.onSecondaryContainer
+        adalahMilikku -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+}
