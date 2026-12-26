@@ -125,4 +125,200 @@ fun HalamanHotline(
         )
     }
 
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = "Kontak Darurat") },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Kembali"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.muatHotline() }) {
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Muat ulang")
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            // Aturan F8: tambah/edit/hapus hanya SATGAS_BEM
+            if (uiState.bolehKelola) {
+                FloatingActionButton(onClick = onTambahHotline) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = "Tambah hotline")
+                }
+            }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                KomponenSearchBar(
+                    query = uiState.query,
+                    onQueryChange = viewModel::ubahQuery,
+                    placeholder = "Cari unit atau kategori layanan...",
+                    onCari = { viewModel.muatHotline() }
+                )
+            }
+
+            PullToRefreshBox(
+                isRefreshing = uiState.sedangMemuat && uiState.daftarHotline.isNotEmpty(),
+                onRefresh = { viewModel.muatHotline() },
+                modifier = Modifier.weight(1f)
+            ) {
+                when {
+                    uiState.sedangMemuat && uiState.daftarHotline.isEmpty() -> {
+                        TampilanLoading(pesan = "Memuat kontak darurat...")
+                    }
+                    !uiState.pesanError.isNullOrBlank() && uiState.daftarHotline.isEmpty() -> {
+                        TampilanError(
+                            pesan = uiState.pesanError.orEmpty(),
+                            onUlangi = { viewModel.muatHotline() }
+                        )
+                    }
+                    uiState.daftarHotline.isEmpty() -> {
+                        TampilanKosong(
+                            judul = "Belum ada kontak darurat",
+                            deskripsi = if (uiState.query.isNotBlank()) {
+                                "Tidak ditemukan kontak yang sesuai dengan pencarian."
+                            } else {
+                                "Daftar layanan keamanan, medis, advokasi, dan konseling akan tampil di sini."
+                            },
+                            ikon = Icons.Default.Call
+                        )
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 4.dp,
+                                bottom = 88.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(uiState.daftarHotline, key = { it.id }) { hotline ->
+                                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = MaterialTheme.colorScheme.secondaryContainer
+                                        ) {
+                                            Text(
+                                                text = hotline.kategori,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        }
+                                        Text(
+                                            text = hotline.unit_name,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Schedule,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Text(
+                                                text = hotline.operational_hours,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Button(
+                                            onClick = {
+                                                // Aturan F8: ketuk nomor membuka dialer (ACTION_DIAL)
+                                                val dialIntent = Intent(
+                                                    Intent.ACTION_DIAL,
+                                                    Uri.parse("tel:${Uri.encode(hotline.phone_number)}")
+                                                )
+                                                try {
+                                                    context.startActivity(dialIntent)
+                                                } catch (_: ActivityNotFoundException) {
+                                                    scope.launch {
+                                                        snackbarHostState.showSnackbar(
+                                                            "Aplikasi telepon tidak tersedia pada perangkat ini."
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Call,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(text = hotline.phone_number)
+                                        }
+
+                                        if (uiState.bolehKelola) {
+                                            HorizontalDivider()
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.End
+                                            ) {
+                                                TextButton(
+                                                    onClick = { onEditHotline(hotline.id) },
+                                                    enabled = !uiState.sedangMengirim
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Edit,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(text = "Edit")
+                                                }
+                                                TextButton(
+                                                    onClick = { hotlineAkanDihapus = hotline },
+                                                    enabled = !uiState.sedangMengirim
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Delete,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp),
+                                                        tint = MaterialTheme.colorScheme.error
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = "Hapus",
+                                                        color = MaterialTheme.colorScheme.error
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
