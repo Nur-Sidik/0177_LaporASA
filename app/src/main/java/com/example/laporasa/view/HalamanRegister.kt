@@ -46,3 +46,43 @@ import com.example.laporasa.util.Validator
 import com.example.laporasa.view.komponen.TextFieldValidasi
 import com.example.laporasa.viewmodel.PenyediaViewModel
 import com.example.laporasa.viewmodel.RegisterViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanRegister(
+    onRegisterBerhasil: (String) -> Unit,
+    onKembaliLogin: () -> Unit,
+    viewModel: RegisterViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(uiState.registerBerhasil) {
+        if (uiState.registerBerhasil) {
+            val pesan = uiState.pesanSukses
+                ?: "Akun berhasil dibuat. Silakan masuk menggunakan email dan password Anda."
+            onRegisterBerhasil(pesan)
+            viewModel.konsumsiNavigasiRegister()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = "Daftar Akun Mahasiswa") },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onKembaliLogin,
+                        enabled = !uiState.sedangMengirim
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Kembali"
+                        )
+                    }
+                }
+            )
+        }
+    ) {
+    }
+}
