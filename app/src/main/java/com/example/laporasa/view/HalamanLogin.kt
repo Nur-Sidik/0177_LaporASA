@@ -124,6 +124,83 @@ fun HalamanLogin(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
+
+            TextFieldValidasi(
+                label = "Email",
+                value = uiState.email,
+                onValueChange = viewModel::ubahEmail,
+                errorText = uiState.errorField["email"],
+                placeholder = "nama@umy.ac.id",
+                enabled = !uiState.sedangMengirim,
+                leadingIcon = {
+                    Icon(imageVector = Icons.Default.Email, contentDescription = null)
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextFieldValidasi(
+                label = "Password",
+                value = uiState.password,
+                onValueChange = viewModel::ubahPassword,
+                errorText = uiState.errorField["password"],
+                enabled = !uiState.sedangMengirim,
+                isPassword = true,
+                leadingIcon = {
+                    Icon(imageVector = Icons.Default.Lock, contentDescription = null)
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        viewModel.kirimLogin()
+                    }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    focusManager.clearFocus()
+                    viewModel.kirimLogin()
+                },
+                enabled = !uiState.sedangMengirim,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                if (uiState.sedangMengirim) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Memproses...")
+                } else {
+                    Text(text = "Masuk")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextButton(
+                onClick = onKeRegister,
+                enabled = !uiState.sedangMengirim
+            ) {
+                Text(text = "Belum punya akun? Daftar sekarang")
+            }
         }
     }
 }
