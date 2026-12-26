@@ -134,4 +134,196 @@ fun HalamanKonsultasi(
         }
     }
 
+    pesanAkanDitarik?.let { target ->
+        DialogKonfirmasi(
+            judul = "Tarik Pesan?",
+            pesan = "Pesan ini akan ditandai telah ditarik dan tidak lagi terlihat isinya oleh penerima.",
+            labelKonfirmasi = "Ya, Tarik",
+            berbahaya = true,
+            sedangMemproses = uiState.sedangMenarik,
+            onKonfirmasi = {
+                viewModel.tarikPesan(target.id)
+                pesanAkanDitarik = null
+            },
+            onBatal = { pesanAkanDitarik = null }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(text = "Ruang Konsultasi")
+                        uiState.aduan?.ticket_code?.let { tiket ->
+                            Text(
+                                text = tiket,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Kembali"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.muatUlangPenuh(tampilkanLoading = true) }) {
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Muat ulang")
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        bottomBar = {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding(),
+                tonalElevation = 2.dp
+            ) {
+                val alasanKunci = uiState.alasanTerkunci
+                if (!alasanKunci.isNullOrBlank()) {
+                    Text(
+                        text = alasanKunci,
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = uiState.draftPesan,
+                            onValueChange = viewModel::ubahDraftPesan,
+                            modifier = Modifier.weight(1f),
+                            enabled = uiState.bolehKirim && !uiState.sedangMengirim,
+                            placeholder = { Text(text = "Tulis pesan konsultasi...") },
+                            isError = !uiState.errorDraft.isNullOrBlank(),
+                            supportingText = uiState.errorDraft?.let { err ->
+                                { Text(text = err, color = MaterialTheme.colorScheme.error) }
+                            },
+                            maxLines = 4,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(
+                                onSend = { viewModel.kirimPesan() }
+                            )
+                        )
+                        FilledIconButton(
+                            onClick = { viewModel.kirimPesan() },
+                            enabled = uiState.bolehKirim &&
+                                    !uiState.sedangMengirim &&
+                                    uiState.draftPesan.trim().isNotEmpty(),
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            if (uiState.sedangMengirim) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Send,
+                                    contentDescription = "Kirim pesan"
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                KomponenSearchBar(
+                    query = uiState.query,
+                    onQueryChange = viewModel::ubahQuery,
+                    placeholder = "Cari riwayat pesan..."
+                )
+            }
+
+            PullToRefreshBox(
+                isRefreshing = uiState.sedangMemuat && uiState.daftarPesan.isNotEmpty(),
+                onRefresh = { viewModel.muatUlangPenuh(tampilkanLoading = true) },
+                modifier = Modifier.weight(1f)
+            ) {
+                when {
+                    uiState.sedangMemuat && uiState.daftarPesan.isEmpty() -> {
+                        TampilanLoading(pesan = "Memuat percakapan...")
+                    }
+                    !uiState.pesanError.isNullOrBlank() && uiState.daftarPesan.isEmpty() && uiState.aduan == null -> {
+                        TampilanError(
+                            pesan = uiState.pesanError.orEmpty(),
+                            onUlangi = { viewModel.muatAwal() }
+                        )
+                    }
+                    uiState.daftarTampil.isEmpty() &&
+                            (uiState.hasilPencarian != null || uiState.pesanGagalList.isEmpty()) -> {
+                        TampilanKosong(
+                            judul = if (uiState.hasilPencarian != null) {
+                                "Pesan tidak ditemukan"
+                            } else {
+                                "Belum ada percakapan"
+                            },
+                            deskripsi = if (uiState.hasilPencarian != null) {
+                                "Coba gunakan kata kunci lain."
+                            } else {
+                                "Kirim pesan untuk memulai konsultasi aman bersama tim advokasi."
+                            },
+                            ikon = Icons.Default.Email
+                        )
+                    }
+                    else -> {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(uiState.daftarTampil, key = { "srv_${it.id}" }) { pesan ->
+                                val adalahMilikku = pesan.sender_id == uiState.userId && !pesan.is_auto_reply
+                                GelembungPesan(
+                                    pesan = pesan,
+                                    adalahMilikku = adalahMilikku,
+                                    bolehTarik = uiState.bolehTarikPesan(pesan),
+                                    onTarik = { pesanAkanDitarik = pesan },
+                                    onBukaHotline = onBukaHotline
+                                )
+                            }
+
+                            if (uiState.hasilPencarian == null) {
+                                items(uiState.pesanGagalList, key = { "err_${it.idLokal}" }) { gagal ->
+                                    GelembungPesanGagal(
+                                        pesanGagal = gagal,
+                                        sedangMengirim = uiState.sedangMengirim,
+                                        onKirimUlang = { viewModel.kirimUlangPesanGagal(gagal.idLokal) },
+                                        onHapus = { viewModel.hapusPesanGagal(gagal.idLokal) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
