@@ -83,6 +83,56 @@ fun HalamanRegister(
                 }
             )
         }
-    ) {
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Identitas asli Anda disimpan secara aman dan tidak akan ditampilkan pada laporan anonim.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (!uiState.pesanError.isNullOrBlank()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Text(
+                        text = uiState.pesanError.orEmpty(),
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+
+            TextFieldValidasi(
+                label = "NIM",
+                value = uiState.nim,
+                onValueChange = viewModel::ubahNim,
+                errorText = uiState.errorField["nim"],
+                helperText = "Wajib ${Validator.PANJANG_NIM_UMY} digit angka (format NIM UMY)",
+                enabled = !uiState.sedangMengirim,
+                leadingIcon = {
+                    Icon(imageVector = Icons.Default.AccountCircle, contentDescription = null)
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+        }
     }
 }
