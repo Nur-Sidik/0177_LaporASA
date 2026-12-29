@@ -66,3 +66,28 @@ data class DetailAduanUiState(
             }
         }
 }
+
+class DetailAduanViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriAduan: RepositoriAduan,
+    private val repositoriBukti: RepositoriBukti,
+    private val repositoriPesan: RepositoriPesan
+) : ViewModel() {
+
+    private val reportId: Int = savedStateHandle.get<Int>("reportId") ?: 0
+
+    private val _uiState = MutableStateFlow(
+        DetailAduanUiState(
+            reportId = reportId,
+            role = repositoriAuth.ambilSesiSaatIni().role.orEmpty(),
+            userId = repositoriAuth.ambilSesiSaatIni().userId ?: 0
+        )
+    )
+    val uiState: StateFlow<DetailAduanUiState> = _uiState.asStateFlow()
+
+    init {
+        muatDetail()
+    }
+
+}
