@@ -36,4 +36,55 @@ class LoginViewModel(
             )
         }
     }
+
+    fun ubahPassword(nilai: String) {
+        _uiState.update { state ->
+            state.copy(
+                password = nilai,
+                errorField = state.errorField - "password",
+                pesanError = null
+            )
+        }
+    }
+
+    fun kirimLogin() {
+        val state = _uiState.value
+        if (state.sedangMengirim) return
+
+        val errorValidasi = Validator.validasiFormLogin(
+            email = state.email,
+            password = state.password
+        )
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update {
+                it.copy(errorField = errorValidasi, pesanError = null)
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorField = emptyMap(), pesanError = null)
+            }
+            when (val hasil = repositoriAuth.login(state.email, state.password)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            loginBerhasilRole = hasil.data.user.role
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorField = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
