@@ -163,4 +163,25 @@ class DaftarAduanViewModel(
         }
     }
 
+    private fun muatBadgePesanBelumDibaca(targetAduan: List<DataAduan>) {
+        val userId = _uiState.value.userId
+        if (userId <= 0 || targetAduan.isEmpty()) return
+
+        viewModelScope.launch {
+            val tambahan = coroutineScope {
+                targetAduan.map { aduan ->
+                    async {
+                        aduan.id to repositoriPesan.hitungPesanBelumDibaca(aduan.id, userId)
+                    }
+                }.awaitAll().toMap()
+            }
+            _uiState.update { state ->
+                state.copy(unreadPerAduan = state.unreadPerAduan + tambahan)
+            }
+        }
+    }
+
+    fun bersihkanError() {
+        _uiState.update { it.copy(pesanError = null) }
+    }
 }
