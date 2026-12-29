@@ -56,4 +56,31 @@ class BerkasLokalViewModel(
         }
     }
 
+    fun pilihFilterKategori(kategori: String?) {
+        _uiState.update { it.copy(filterKategori = kategori) }
+    }
+
+    fun simpanSalinanDariUri(uri: Uri) {
+        if (_uiState.value.sedangMemproses) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemproses = true, pesanError = null) }
+            when (val hasil = repositoriBukti.simpanSalinanDariUri(uri)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            pesanInfo = "Berkas disimpan: ${hasil.data.namaFile}"
+                        )
+                    }
+                    muatBerkas()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemproses = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
 }
