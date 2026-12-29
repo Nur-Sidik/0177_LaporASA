@@ -75,4 +75,29 @@ class DaftarAduanViewModel(
         }
         muatUlang()
     }
+
+    fun pilihTab(tab: TabDaftarAduan) {
+        if (_uiState.value.tabAktif == tab) return
+        _uiState.update { it.copy(tabAktif = tab) }
+    }
+
+    fun ubahQuery(nilai: String) {
+        _uiState.update { it.copy(query = nilai) }
+        jobCari?.cancel()
+        jobCari = viewModelScope.launch {
+            delay(350)
+            muatHalaman(halaman = 1, tambahKeDaftar = false)
+        }
+    }
+
+    fun cariSekarang() {
+        jobCari?.cancel()
+        muatHalaman(halaman = 1, tambahKeDaftar = false)
+    }
+
+    fun pilihFilterStatus(status: String?) {
+        _uiState.update { it.copy(filterStatus = status) }
+        muatHalaman(halaman = 1, tambahKeDaftar = false)
+    }
+
 }
