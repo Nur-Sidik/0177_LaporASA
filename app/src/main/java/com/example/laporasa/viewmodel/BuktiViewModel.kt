@@ -58,3 +58,24 @@ data class BuktiUiState(
     val bolehHapus: Boolean
         get() = adalahPemilik && aduan?.status == StatusAduan.SUBMITTED
 }
+
+class BuktiViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriAduan: RepositoriAduan,
+    private val repositoriBukti: RepositoriBukti,
+    private val fileStorageHelper: FileStorageHelper
+) : ViewModel() {
+
+    private val reportId: Int = savedStateHandle.get<Int>("reportId") ?: 0
+
+    private val _uiState = MutableStateFlow(
+        BuktiUiState(
+            reportId = reportId,
+            role = repositoriAuth.ambilSesiSaatIni().role.orEmpty(),
+            userId = repositoriAuth.ambilSesiSaatIni().userId ?: 0
+        )
+    )
+    val uiState: StateFlow<BuktiUiState> = _uiState.asStateFlow()
+
+}
