@@ -151,4 +151,47 @@ class DetailAduanViewModel(
         }
     }
 
+    fun klaimAduan() {
+        val state = _uiState.value
+        if (state.sedangMemproses || !state.bolehKlaim) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemproses = true, pesanError = null) }
+            when (val hasil = repositoriAduan.klaimAduan(reportId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            aduan = hasil.data,
+                            statusDipilih = StatusAduan.opsiTransisiBerikutnya(hasil.data.status)
+                                .firstOrNull().orEmpty(),
+                            pesanInfo = "Kasus berhasil Anda klaim dan status menjadi Terverifikasi."
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemproses = false, pesanError = hasil.pesan)
+                    }
+                    // Aturan F4: saat 409 (sudah diklaim orang lain), muat ulang otomatis
+                    if (hasil.kodeHttp == 409) {
+                        muatDetail()
+                    }
+                }
+            }
+        }
+    }
+
+    fun pilihStatusTujuan(status: String) {
+        _uiState.update {
+            it.copy(statusDipilih = status, errorStatus = it.errorStatus - "status")
+        }
+    }
+
+    fun ubahCatatanStatus(catatan: String) {
+        _uiState.update {
+            it.copy(catatanStatus = catatan, errorStatus = it.errorStatus - "notes")
+        }
+    }
+
 }
