@@ -181,4 +181,85 @@ class KonsultasiViewModel(
         }
     }
 
+    private suspend fun tandaiBacaJikaPerlu(pesanList: List<DataPesan>) {
+        val userId = _uiState.value.userId
+        val adaBelumDibaca = pesanList.any {
+            !it.is_read && !it.is_deleted && it.sender_id != userId
+        }
+        if (adaBelumDibaca) {
+            repositoriPesan.tandaiSudahDibaca(reportId)
+        }
+    }
+
+    fun ubahQuery(nilai: String) {
+        _uiState.update { it.copy(query = nilai) }
+        jobCari?.cancel()
+        if (nilai.trim().isEmpty()) {
+            _uiState.update { it.copy(hasilPencarian = null) }
+            return
+        }
+        jobCari = viewModelScope.launch {
+            delay(350)
+            when (val hasil = repositoriPesan.ambilPesan(reportId = reportId, query = nilai)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(hasilPencarian = hasil.data.distinctBy { p -> p.id }.sortedBy { p -> p.id })
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update { it.copy(pesanError = hasil.pesan) }
+                }
+            }
+        }
+    }
+
+    fun ubahDraftPesan(nilai: String) {
+        _uiState.update { it.copy(draftPesan = nilai, errorDraft = null) }
+    }
+
+    fun kirimPesan() {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehKirim) return
+
+        val error = Validator.validasiPesanKonsultasi(state.draftPesan)
+        if (error != null) {
+            _uiState.update { it.copy(errorDraft = error) }
+            return
+        }
+
+        val isiBersih = state.draftPesan.trim()
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, errorDraft = null, pesanError = null) }
+            when (val hasil = repositoriPesan.kirimPesan(reportId, isiBersih)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            draftPesan = "",
+                            hasilPencarian = null,
+                            query = ""
+                        )
+                    }
+                    // Muat ulang agar pesan auto-reply sistem (jika ada) ikut muncul tanpa duplikat
+                    muatUlangPenuh(tampilkanLoading = false)
+                }
+                is HasilApi.Gagal -> {
+                    val gagalBaru = PesanGagalLokal(
+                        idLokal = counterIdLokal++,
+                        isiPesan = isiBersih,
+                        alasanGagal = hasil.pesan
+                    )
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            draftPesan = "",
+                            pesanGagalList = it.pesanGagalList + gagalBaru,
+                            pesanError = "Pesan gagal dikirim. Ketuk Kirim Ulang pada pesan bertanda gagal."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
 }
