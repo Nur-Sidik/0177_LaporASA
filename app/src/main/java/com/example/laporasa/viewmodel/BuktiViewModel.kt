@@ -21,3 +21,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class BuktiUiState(
+    val reportId: Int = 0,
+    val aduan: DataAduan? = null,
+    val role: String = "",
+    val userId: Int = 0,
+    val daftarBukti: List<DataBukti> = emptyList(),
+    val query: String = ""
+)
