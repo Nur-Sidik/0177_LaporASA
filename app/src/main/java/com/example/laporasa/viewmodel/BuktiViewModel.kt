@@ -110,4 +110,31 @@ class BuktiViewModel(
         }
     }
 
+    fun ubahQuery(nilai: String) {
+        _uiState.update { it.copy(query = nilai) }
+        jobCari?.cancel()
+        jobCari = viewModelScope.launch {
+            delay(350)
+            muatDaftarBukti()
+        }
+    }
+
+    fun muatDaftarBukti() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriBukti.ambilDaftarBukti(reportId, _uiState.value.query)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, daftarBukti = hasil.data)
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
 }
