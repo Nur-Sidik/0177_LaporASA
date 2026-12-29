@@ -55,3 +55,24 @@ data class DaftarAduanUiState(
             semuaAduan
         }
 }
+
+class DaftarAduanViewModel(
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriAduan: RepositoriAduan,
+    private val repositoriPesan: RepositoriPesan
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(DaftarAduanUiState())
+    val uiState: StateFlow<DaftarAduanUiState> = _uiState.asStateFlow()
+
+    private var jobCari: Job? = null
+    private var jobMuat: Job? = null
+
+    init {
+        val sesi = repositoriAuth.ambilSesiSaatIni()
+        _uiState.update {
+            it.copy(role = sesi.role.orEmpty(), userId = sesi.userId ?: 0)
+        }
+        muatUlang()
+    }
+}
