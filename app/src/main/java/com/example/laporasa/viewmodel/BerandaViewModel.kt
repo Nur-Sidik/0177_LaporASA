@@ -33,3 +33,25 @@ data class BerandaUiState(
     val unreadPerAduan: Map<Int, Int> = emptyMap(),
     val pesanError: String? = null
 )
+
+class BerandaViewModel(
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriAduan: RepositoriAduan,
+    private val repositoriPesan: RepositoriPesan
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(BerandaUiState())
+    val uiState: StateFlow<BerandaUiState> = _uiState.asStateFlow()
+
+    init {
+        muatRingkasan()
+    }
+
+    fun muatRingkasan() {
+        viewModelScope.launch {
+    }
+
+    fun bersihkanError() {
+        _uiState.update { it.copy(pesanError = null) }
+    }
+}
