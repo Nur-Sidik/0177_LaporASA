@@ -25,4 +25,10 @@ data class DetailAduanUiState(
     val aduan: DataAduan? = null,
     val jumlahPesanBelumDibaca: Int = 0,
     val sedangMemuat: Boolean = false,
-    val sedangMemproses: Boolean = false
+    val sedangMemproses: Boolean = false,
+    val statusDipilih: String = "",
+    val catatanStatus: String = "",
+    val errorStatus: Map<String, String> = emptyMap(),
+    val pesanError: String? = null,
+    val pesanInfo: String? = null
+)
