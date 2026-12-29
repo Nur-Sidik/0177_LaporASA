@@ -34,5 +34,12 @@ data class BuktiUiState(
     val uriTerpilih: Uri? = null,
     val namaFileTerpilih: String? = null,
     val ukuranFileTerpilih: Long? = null,
-    val deskripsiUpload: String = ""
+    val deskripsiUpload: String = "",
+    val simpanSalinanLokal: Boolean = true,
+    val errorUpload: Map<String, String> = emptyMap(),
+    val buktiSedangDiedit: DataBukti? = null,
+    val deskripsiEdit: String = "",
+    val errorEdit: Map<String, String> = emptyMap(),
+    val pesanError: String? = null,
+    val pesanInfo: String? = null
 )
