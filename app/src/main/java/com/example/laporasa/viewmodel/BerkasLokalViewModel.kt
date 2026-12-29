@@ -83,4 +83,28 @@ class BerkasLokalViewModel(
         }
     }
 
+    fun hapusBerkas(pathAbsolut: String) {
+        if (_uiState.value.sedangMemproses) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemproses = true, pesanError = null) }
+            val berhasil = withContext(Dispatchers.IO) {
+                repositoriBukti.hapusBerkasLokal(pathAbsolut)
+            }
+            _uiState.update {
+                it.copy(
+                    sedangMemproses = false,
+                    pesanInfo = if (berhasil) "Berkas lokal berhasil dihapus." else null,
+                    pesanError = if (!berhasil) "Gagal menghapus berkas lokal." else null
+                )
+            }
+            muatBerkas()
+        }
+    }
+
+    fun buatIntentBuka(berkas: DataBerkasLokal): Intent? =
+        fileStorageHelper.buatIntentBukaBerkas(berkas)
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
 }
