@@ -17,3 +17,16 @@ data class SesiUiState(
     val sedangLogout: Boolean = false,
     val pesanError: String? = null
 )
+
+class SesiViewModel(
+    private val repositoriAuth: RepositoriAuth
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(SesiUiState())
+    val uiState: StateFlow<SesiUiState> = _uiState.asStateFlow()
+
+    init {
+        pantauPerubahanSesi()
+        muatSesiAwal()
+    }
+}
