@@ -29,5 +29,13 @@ data class DaftarAduanUiState(
     val userId: Int = 0,
     val tabAktif: TabDaftarAduan = TabDaftarAduan.ANTREAN,
     val query: String = "",
-    val filterStatus: String? = null
+    val filterStatus: String? = null,
+    val semuaAduan: List<DataAduan> = emptyList(),
+    val unreadPerAduan: Map<Int, Int> = emptyMap(),
+    val halamanSaatIni: Int = 1,
+    val totalHalaman: Int = 1,
+    val totalData: Int = 0,
+    val sedangMemuat: Boolean = false,
+    val sedangMuatLagi: Boolean = false,
+    val pesanError: String? = null
 )
