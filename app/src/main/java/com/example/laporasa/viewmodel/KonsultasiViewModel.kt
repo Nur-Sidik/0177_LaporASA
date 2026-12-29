@@ -42,4 +42,32 @@ data class KonsultasiUiState(
     val sedangMenarik: Boolean = false,
     val pesanError: String? = null,
     val pesanInfo: String? = null
-)
+) {
+    val bolehKirim: Boolean
+        get() {
+            val data = aduan ?: return false
+            return when (role) {
+                PeranPengguna.MAHASISWA -> data.reporter_id == userId
+                PeranPengguna.SATGAS_BEM -> data.handler_id == userId
+                else -> false
+            }
+        }
+
+    val alasanTerkunci: String?
+        get() {
+            val data = aduan ?: return null
+            if (role == PeranPengguna.SATGAS_BEM && data.handler_id == null) {
+                return "Klaim kasus ini terlebih dahulu sebelum dapat mengirim pesan konsultasi."
+            }
+            if (role == PeranPengguna.SATGAS_BEM && data.handler_id != userId) {
+                return "Ruang konsultasi ini sedang ditangani oleh staf advokasi lain."
+            }
+            return null
+        }
+
+    val daftarTampil: List<DataPesan>
+        get() = hasilPencarian ?: daftarPesan
+
+    fun bolehTarikPesan(pesan: DataPesan): Boolean =
+        pesan.sender_id == userId && !pesan.is_deleted && !pesan.is_auto_reply
+}
