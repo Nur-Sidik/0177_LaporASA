@@ -33,3 +33,23 @@ data class HotlineUiState(
     val pesanError: String? = null,
     val pesanInfo: String? = null
 )
+
+class HotlineViewModel(
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriDirektori: RepositoriDirektori
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        HotlineUiState(
+            bolehKelola = repositoriAuth.ambilSesiSaatIni().role == PeranPengguna.SATGAS_BEM
+        )
+    )
+    val uiState: StateFlow<HotlineUiState> = _uiState.asStateFlow()
+
+    private var jobCari: Job? = null
+
+    init {
+        muatHotline()
+    }
+
+}
