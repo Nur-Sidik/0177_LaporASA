@@ -23,3 +23,11 @@ enum class TabDaftarAduan {
     ANTREAN,
     KASUS_SAYA
 }
+
+data class DaftarAduanUiState(
+    val role: String = "",
+    val userId: Int = 0,
+    val tabAktif: TabDaftarAduan = TabDaftarAduan.ANTREAN,
+    val query: String = "",
+    val filterStatus: String? = null
+)
