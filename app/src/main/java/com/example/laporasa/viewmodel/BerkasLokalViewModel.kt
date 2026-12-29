@@ -15,3 +15,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+data class BerkasLokalUiState(
+    val semuaBerkas: List<DataBerkasLokal> = emptyList(),
+    val filterKategori: String? = null,
+    val sedangMemuat: Boolean = false,
+    val sedangMemproses: Boolean = false,
+    val pesanError: String? = null,
+    val pesanInfo: String? = null
+) {
+    val daftarDitampilkan: List<DataBerkasLokal>
+        get() = if (filterKategori == null) {
+            semuaBerkas
+        } else {
+            semuaBerkas.filter { it.kategori == filterKategori }
+        }
+}
