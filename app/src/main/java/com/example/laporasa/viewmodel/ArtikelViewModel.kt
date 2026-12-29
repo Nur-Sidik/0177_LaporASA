@@ -174,4 +174,64 @@ class ArtikelViewModel(
             it.copy(konten = nilai, errorField = it.errorField - "konten", pesanError = null)
         }
     }
+
+    fun simpanArtikel(onBerhasil: () -> Unit) {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehKelola) return
+
+        val errorValidasi = Validator.validasiFormArtikel(
+            judul = state.judul,
+            kategori = state.kategori,
+            konten = state.konten
+        )
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update { it.copy(errorField = errorValidasi) }
+            return
+        }
+
+        val request = ArtikelRequest(
+            judul = state.judul,
+            kategori = state.kategori,
+            konten = state.konten
+        )
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorField = emptyMap(), pesanError = null)
+            }
+            val editId = state.idSedangDiedit
+            val hasil = if (editId != null) {
+                repositoriDirektori.perbaruiArtikel(editId, request)
+            } else {
+                repositoriDirektori.buatArtikel(request)
+            }
+
+            when (hasil) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            artikelTerpilih = hasil.data,
+                            pesanInfo = if (editId != null) {
+                                "Artikel edukasi diperbarui."
+                            } else {
+                                "Artikel edukasi ditambahkan."
+                            }
+                        )
+                    }
+                    onBerhasil()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorField = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
 }
