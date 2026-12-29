@@ -17,3 +17,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class HotlineUiState(
+    val bolehKelola: Boolean = false,
+    val daftarHotline: List<DataHotline> = emptyList(),
+    val query: String = "",
+    val sedangMemuat: Boolean = false,
+    val sedangMengirim: Boolean = false,
+    val idSedangDiedit: Int? = null,
+    val unitName: String = ""
+)
