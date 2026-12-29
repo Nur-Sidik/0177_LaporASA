@@ -17,3 +17,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class DetailAduanUiState(
+    val reportId: Int = 0,
+    val role: String = "",
+    val userId: Int = 0,
+    val aduan: DataAduan? = null,
+    val jumlahPesanBelumDibaca: Int = 0,
+    val sedangMemuat: Boolean = false,
+    val sedangMemproses: Boolean = false
