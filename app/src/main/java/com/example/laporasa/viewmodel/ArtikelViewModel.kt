@@ -234,4 +234,30 @@ class ArtikelViewModel(
         }
     }
 
+    fun hapusArtikel(articleId: Int, onBerhasil: () -> Unit = {}) {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehKelola) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.hapusArtikel(articleId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanInfo = "Artikel edukasi dihapus.")
+                    }
+                    muatArtikel()
+                    onBerhasil()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
 }
