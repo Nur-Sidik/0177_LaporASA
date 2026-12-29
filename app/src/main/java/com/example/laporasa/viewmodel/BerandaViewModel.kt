@@ -17,3 +17,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class BerandaUiState(
+    val sedangMemuat: Boolean = false,
+    val role: String = "",
+    val inisial: String = "",
+    val totalAduan: Int = 0,
+    val jumlahMenunggu: Int = 0,
+    val jumlahDiproses: Int = 0,
+    val jumlahSelesai: Int = 0,
+    val jumlahAntrean: Int = 0,
+    val jumlahKasusSaya: Int = 0,
+    val totalPesanBelumDibaca: Int = 0,
+    val daftarTerbaru: List<DataAduan> = emptyList(),
+    val unreadPerAduan: Map<Int, Int> = emptyMap(),
+    val pesanError: String? = null
+)
