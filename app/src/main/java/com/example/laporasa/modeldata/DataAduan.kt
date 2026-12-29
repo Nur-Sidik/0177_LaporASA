@@ -75,3 +75,13 @@ data class UbahStatusRequest(
     val status: String,
     val notes: String
 )
+
+object KategoriAduan {
+    val DAFTAR = listOf(
+        "Pelecehan Verbal",
+        "Pelecehan Fisik",
+        "Pelecehan Siber",
+        "Kekerasan Seksual",
+        "Lainnya"
+    )
+}
