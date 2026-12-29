@@ -240,4 +240,27 @@ class BuktiViewModel(
         }
     }
 
+    fun mulaiEditDeskripsi(bukti: DataBukti) {
+        if (!_uiState.value.bolehEditDeskripsi) return
+        _uiState.update {
+            it.copy(
+                buktiSedangDiedit = bukti,
+                deskripsiEdit = bukti.deskripsi.orEmpty(),
+                errorEdit = emptyMap()
+            )
+        }
+    }
+
+    fun ubahDeskripsiEdit(nilai: String) {
+        _uiState.update {
+            it.copy(deskripsiEdit = nilai, errorEdit = it.errorEdit - "deskripsi")
+        }
+    }
+
+    fun batalEditDeskripsi() {
+        _uiState.update {
+            it.copy(buktiSedangDiedit = null, deskripsiEdit = "", errorEdit = emptyMap())
+        }
+    }
+
 }
