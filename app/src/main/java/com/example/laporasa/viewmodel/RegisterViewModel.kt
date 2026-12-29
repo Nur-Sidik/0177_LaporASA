@@ -35,4 +35,30 @@ class RegisterViewModel(
             it.copy(nim = nilai, errorField = it.errorField - "nim", pesanError = null)
         }
     }
+
+    fun ubahNamaLengkap(nilai: String) {
+        _uiState.update {
+            it.copy(
+                namaLengkap = nilai,
+                errorField = it.errorField - "nama_lengkap",
+                pesanError = null
+            )
+        }
+    }
+
+    fun ubahEmail(nilai: String) {
+        _uiState.update {
+            it.copy(email = nilai, errorField = it.errorField - "email", pesanError = null)
+        }
+    }
+
+    fun ubahPassword(nilai: String) {
+        _uiState.update {
+            it.copy(
+                password = nilai,
+                errorField = it.errorField - "password",
+                pesanError = null
+            )
+        }
+    }
 }
