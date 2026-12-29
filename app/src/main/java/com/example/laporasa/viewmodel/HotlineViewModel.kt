@@ -144,4 +144,84 @@ class HotlineViewModel(
         }
     }
 
+    fun ubahPhoneNumber(nilai: String) {
+        _uiState.update {
+            it.copy(
+                phoneNumber = nilai,
+                errorField = it.errorField - "phone_number",
+                pesanError = null
+            )
+        }
+    }
+
+    fun ubahOperationalHours(nilai: String) {
+        _uiState.update {
+            it.copy(
+                operationalHours = nilai,
+                errorField = it.errorField - "operational_hours",
+                pesanError = null
+            )
+        }
+    }
+
+    fun simpanHotline(onBerhasil: () -> Unit) {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehKelola) return
+
+        val errorValidasi = Validator.validasiFormHotline(
+            unitName = state.unitName,
+            kategori = state.kategori,
+            phoneNumber = state.phoneNumber,
+            operationalHours = state.operationalHours
+        )
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update { it.copy(errorField = errorValidasi) }
+            return
+        }
+
+        val request = HotlineRequest(
+            unit_name = state.unitName,
+            kategori = state.kategori,
+            phone_number = state.phoneNumber,
+            operational_hours = state.operationalHours
+        )
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorField = emptyMap(), pesanError = null)
+            }
+            val editId = state.idSedangDiedit
+            val hasil = if (editId != null) {
+                repositoriDirektori.perbaruiHotline(editId, request)
+            } else {
+                repositoriDirektori.buatHotline(request)
+            }
+
+            when (hasil) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            pesanInfo = if (editId != null) {
+                                "Kontak darurat diperbarui."
+                            } else {
+                                "Kontak darurat ditambahkan."
+                            }
+                        )
+                    }
+                    onBerhasil()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorField = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
 }
