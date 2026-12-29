@@ -31,4 +31,38 @@ data class DetailAduanUiState(
     val errorStatus: Map<String, String> = emptyMap(),
     val pesanError: String? = null,
     val pesanInfo: String? = null
-)
+) {
+    val isSatgas: Boolean
+        get() = role == PeranPengguna.SATGAS_BEM
+
+    val bolehEditAtauBatal: Boolean
+        get() = aduan != null &&
+                role == PeranPengguna.MAHASISWA &&
+                aduan.reporter_id == userId &&
+                aduan.status == StatusAduan.SUBMITTED
+
+    val bolehKlaim: Boolean
+        get() = aduan != null && isSatgas && aduan.handler_id == null
+
+    val adalahPenangan: Boolean
+        get() = aduan != null && isSatgas && aduan.handler_id == userId
+
+    val opsiStatusBerikutnya: List<String>
+        get() = if (adalahPenangan && aduan != null) {
+            StatusAduan.opsiTransisiBerikutnya(aduan.status)
+        } else {
+            emptyList()
+        }
+
+    val identitasPelaporTampil: String
+        get() {
+            val data = aduan ?: return "-"
+            return if (isSatgas) {
+                data.identitasPelaporUntukSatgas()
+            } else {
+                data.reporter?.nama_lengkap?.takeIf { it.isNotBlank() }
+                    ?: data.reporter?.inisial
+                    ?: "-"
+            }
+        }
+}
