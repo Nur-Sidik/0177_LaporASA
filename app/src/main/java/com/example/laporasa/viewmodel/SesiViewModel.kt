@@ -29,4 +29,25 @@ class SesiViewModel(
         pantauPerubahanSesi()
         muatSesiAwal()
     }
+
+    private fun pantauPerubahanSesi() {
+        viewModelScope.launch {
+            repositoriAuth.sesiFlow.collect { sesiTerbaru ->
+                _uiState.update { it.copy(sesi = sesiTerbaru) }
+            }
+        }
+    }
+
+    fun muatSesiAwal() {
+        viewModelScope.launch {
+            val sesi = repositoriAuth.muatSesiAwal()
+            _uiState.update {
+                it.copy(
+                    memuatAwal = false,
+                    sesi = sesi
+                )
+            }
+        }
+    }
+
 }
