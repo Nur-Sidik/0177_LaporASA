@@ -262,4 +262,42 @@ class KonsultasiViewModel(
         }
     }
 
+    fun kirimUlangPesanGagal(idLokal: Long) {
+        val state = _uiState.value
+        val target = state.pesanGagalList.find { it.idLokal == idLokal } ?: return
+        if (state.sedangMengirim || !state.bolehKirim) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, pesanError = null) }
+            when (val hasil = repositoriPesan.kirimPesan(reportId, target.isiPesan)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            pesanGagalList = it.pesanGagalList.filterNot { p -> p.idLokal == idLokal }
+                        )
+                    }
+                    muatUlangPenuh(tampilkanLoading = false)
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            pesanGagalList = it.pesanGagalList.map { p ->
+                                if (p.idLokal == idLokal) p.copy(alasanGagal = hasil.pesan) else p
+                            },
+                            pesanError = hasil.pesan
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun hapusPesanGagal(idLokal: Long) {
+        _uiState.update { state ->
+            state.copy(pesanGagalList = state.pesanGagalList.filterNot { it.idLokal == idLokal })
+        }
+    }
+
 }
