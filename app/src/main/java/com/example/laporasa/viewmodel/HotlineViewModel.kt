@@ -93,4 +93,55 @@ class HotlineViewModel(
         }
     }
 
+    fun siapkanFormEdit(hotlineId: Int) {
+        viewModelScope.launch {
+            val cached = _uiState.value.daftarHotline.find { it.id == hotlineId }
+            if (cached != null) {
+                isiForm(cached)
+                return@launch
+            }
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.ambilHotline()) {
+                is HasilApi.Sukses -> {
+                    _uiState.update { it.copy(sedangMemuat = false, daftarHotline = hasil.data) }
+                    val target = hasil.data.find { it.id == hotlineId }
+                    if (target != null) {
+                        isiForm(target)
+                    } else {
+                        _uiState.update { it.copy(pesanError = "Kontak darurat tidak ditemukan.") }
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update { it.copy(sedangMemuat = false, pesanError = hasil.pesan) }
+                }
+            }
+        }
+    }
+
+    private fun isiForm(data: DataHotline) {
+        _uiState.update {
+            it.copy(
+                idSedangDiedit = data.id,
+                unitName = data.unit_name,
+                kategori = data.kategori,
+                phoneNumber = data.phone_number,
+                operationalHours = data.operational_hours,
+                errorField = emptyMap(),
+                pesanError = null
+            )
+        }
+    }
+
+    fun ubahUnitName(nilai: String) {
+        _uiState.update {
+            it.copy(unitName = nilai, errorField = it.errorField - "unit_name", pesanError = null)
+        }
+    }
+
+    fun ubahKategori(nilai: String) {
+        _uiState.update {
+            it.copy(kategori = nilai, errorField = it.errorField - "kategori", pesanError = null)
+        }
+    }
+
 }
