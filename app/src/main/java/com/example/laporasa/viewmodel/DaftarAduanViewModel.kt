@@ -38,4 +38,20 @@ data class DaftarAduanUiState(
     val sedangMemuat: Boolean = false,
     val sedangMuatLagi: Boolean = false,
     val pesanError: String? = null
-)
+) {
+    val isSatgas: Boolean
+        get() = role == PeranPengguna.SATGAS_BEM
+
+    val bisaMuatLagi: Boolean
+        get() = halamanSaatIni < totalHalaman
+
+    val daftarDitampilkan: List<DataAduan>
+        get() = if (isSatgas) {
+            when (tabAktif) {
+                TabDaftarAduan.ANTREAN -> semuaAduan.filter { it.handler_id == null }
+                TabDaftarAduan.KASUS_SAYA -> semuaAduan.filter { it.handler_id == userId }
+            }
+        } else {
+            semuaAduan
+        }
+}
