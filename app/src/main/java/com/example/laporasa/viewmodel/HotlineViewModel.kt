@@ -224,4 +224,29 @@ class HotlineViewModel(
         }
     }
 
+    fun hapusHotline(hotlineId: Int) {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehKelola) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.hapusHotline(hotlineId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanInfo = "Kontak darurat dihapus.")
+                    }
+                    muatHotline()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
 }
