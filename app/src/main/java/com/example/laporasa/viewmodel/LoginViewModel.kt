@@ -19,3 +19,21 @@ data class LoginUiState(
     val sedangMengirim: Boolean = false,
     val loginBerhasilRole: String? = null
 )
+
+class LoginViewModel(
+    private val repositoriAuth: RepositoriAuth
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    fun ubahEmail(nilai: String) {
+        _uiState.update { state ->
+            state.copy(
+                email = nilai,
+                errorField = state.errorField - "email",
+                pesanError = null
+            )
+        }
+    }
+}
