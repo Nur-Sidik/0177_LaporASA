@@ -25,5 +25,11 @@ data class HotlineUiState(
     val sedangMemuat: Boolean = false,
     val sedangMengirim: Boolean = false,
     val idSedangDiedit: Int? = null,
-    val unitName: String = ""
+    val unitName: String = "",
+    val kategori: String = KategoriDirektori.HOTLINE.first(),
+    val phoneNumber: String = "",
+    val operationalHours: String = "",
+    val errorField: Map<String, String> = emptyMap(),
+    val pesanError: String? = null,
+    val pesanInfo: String? = null
 )
