@@ -19,3 +19,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+data class PesanGagalLokal(
+    val idLokal: Long,
+    val isiPesan: String,
+    val alasanGagal: String
+)
+
+data class KonsultasiUiState(
+    val reportId: Int = 0,
+    val userId: Int = 0,
+    val role: String = "",
+    val aduan: DataAduan? = null,
+    val daftarPesan: List<DataPesan> = emptyList(),
+    val pesanGagalList: List<PesanGagalLokal> = emptyList(),
+    val hasilPencarian: List<DataPesan>? = null,
+    val query: String = "",
+    val draftPesan: String = "",
+    val errorDraft: String? = null,
+    val sedangMemuat: Boolean = false,
+    val sedangMengirim: Boolean = false,
+    val sedangMenarik: Boolean = false,
+    val pesanError: String? = null,
+    val pesanInfo: String? = null
+)
