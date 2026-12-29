@@ -50,4 +50,28 @@ class SesiViewModel(
         }
     }
 
+    fun logout(onSelesai: () -> Unit) {
+        if (_uiState.value.sedangLogout) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangLogout = true, pesanError = null) }
+            val hasil = repositoriAuth.logout()
+            val error = if (hasil is HasilApi.Gagal && !hasil.tanpaKoneksi) {
+                hasil.pesan
+            } else {
+                null
+            }
+            _uiState.update {
+                it.copy(
+                    sedangLogout = false,
+                    sesi = SesiPengguna(),
+                    pesanError = error
+                )
+            }
+            onSelesai()
+        }
+    }
+
+    fun bersihkanError() {
+        _uiState.update { it.copy(pesanError = null) }
+    }
 }
