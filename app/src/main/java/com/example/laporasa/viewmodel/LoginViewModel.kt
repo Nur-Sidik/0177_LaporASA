@@ -87,4 +87,12 @@ class LoginViewModel(
             }
         }
     }
+
+    fun konsumsiNavigasiLogin() {
+        _uiState.update { it.copy(loginBerhasilRole = null) }
+    }
+
+    fun bersihkanError() {
+        _uiState.update { it.copy(pesanError = null) }
+    }
 }
