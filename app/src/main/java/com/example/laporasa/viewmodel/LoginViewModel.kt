@@ -10,3 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class LoginUiState(
+    val email: String = "",
+    val password: String = "",
+    val errorField: Map<String, String> = emptyMap(),
+    val pesanError: String? = null,
+    val sedangMengirim: Boolean = false,
+    val loginBerhasilRole: String? = null
+)
