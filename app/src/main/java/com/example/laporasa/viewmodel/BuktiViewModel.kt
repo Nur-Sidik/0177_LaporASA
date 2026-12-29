@@ -28,5 +28,11 @@ data class BuktiUiState(
     val role: String = "",
     val userId: Int = 0,
     val daftarBukti: List<DataBukti> = emptyList(),
-    val query: String = ""
+    val query: String = "",
+    val sedangMemuat: Boolean = false,
+    val sedangMengirim: Boolean = false,
+    val uriTerpilih: Uri? = null,
+    val namaFileTerpilih: String? = null,
+    val ukuranFileTerpilih: Long? = null,
+    val deskripsiUpload: String = ""
 )
