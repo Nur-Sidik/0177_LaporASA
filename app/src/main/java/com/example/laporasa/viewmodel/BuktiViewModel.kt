@@ -1,0 +1,23 @@
+package com.example.laporasa.viewmodel
+
+import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.laporasa.modeldata.DataAduan
+import com.example.laporasa.modeldata.DataBukti
+import com.example.laporasa.modeldata.PeranPengguna
+import com.example.laporasa.modeldata.StatusAduan
+import com.example.laporasa.repositori.FileStorageHelper
+import com.example.laporasa.repositori.RepositoriAduan
+import com.example.laporasa.repositori.RepositoriAuth
+import com.example.laporasa.repositori.RepositoriBukti
+import com.example.laporasa.util.HasilApi
+import com.example.laporasa.util.Validator
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
