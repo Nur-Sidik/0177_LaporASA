@@ -33,3 +33,67 @@ data class ArtikelUiState(
     val pesanError: String? = null,
     val pesanInfo: String? = null
 )
+
+class ArtikelViewModel(
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriDirektori: RepositoriDirektori
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        ArtikelUiState(
+            bolehKelola = repositoriAuth.ambilSesiSaatIni().role == PeranPengguna.SATGAS_BEM
+        )
+    )
+    val uiState: StateFlow<ArtikelUiState> = _uiState.asStateFlow()
+
+    private var jobCari: Job? = null
+
+    init {
+        muatArtikel()
+    }
+
+    fun muatArtikel() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.ambilArtikel(_uiState.value.query)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, daftarArtikel = hasil.data)
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun muatDetailArtikel(articleId: Int) {
+        viewModelScope.launch {
+            val cached = _uiState.value.daftarArtikel.find { it.id == articleId }
+            if (cached != null) {
+                _uiState.update { it.copy(artikelTerpilih = cached) }
+                return@launch
+            }
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.ambilArtikel()) {
+                is HasilApi.Sukses -> {
+                    val target = hasil.data.find { it.id == articleId }
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuat = false,
+                            daftarArtikel = hasil.data,
+                            artikelTerpilih = target,
+                            pesanError = if (target == null) "Artikel tidak ditemukan." else null
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update { it.copy(sedangMemuat = false, pesanError = hasil.pesan) }
+                }
+            }
+        }
+    }
+}
