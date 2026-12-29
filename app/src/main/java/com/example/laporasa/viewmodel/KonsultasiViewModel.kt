@@ -300,4 +300,26 @@ class KonsultasiViewModel(
         }
     }
 
+    fun tarikPesan(messageId: Int) {
+        val state = _uiState.value
+        val target = state.daftarPesan.find { it.id == messageId } ?: return
+        if (state.sedangMenarik || !state.bolehTarikPesan(target)) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenarik = true, pesanError = null) }
+            when (val hasil = repositoriPesan.tarikPesan(messageId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMenarik = false, pesanInfo = "Pesan berhasil ditarik.")
+                    }
+                    muatUlangPenuh(tampilkanLoading = false)
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMenarik = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
 }
