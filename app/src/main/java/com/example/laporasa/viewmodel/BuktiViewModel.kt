@@ -263,4 +263,65 @@ class BuktiViewModel(
         }
     }
 
+    fun simpanEditDeskripsi() {
+        val state = _uiState.value
+        val target = state.buktiSedangDiedit ?: return
+        if (state.sedangMengirim || !state.bolehEditDeskripsi) return
+
+        val errorValidasi = Validator.validasiFormEditBukti(state.deskripsiEdit)
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update { it.copy(errorEdit = errorValidasi) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorEdit = emptyMap(), pesanError = null)
+            }
+            when (val hasil = repositoriBukti.perbaruiDeskripsiBukti(target.id, state.deskripsiEdit)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            buktiSedangDiedit = null,
+                            deskripsiEdit = "",
+                            pesanInfo = "Deskripsi bukti berhasil diperbarui."
+                        )
+                    }
+                    muatDaftarBukti()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorEdit = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun hapusBukti(evidenceId: Int) {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehHapus) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, pesanError = null) }
+            when (val hasil = repositoriBukti.hapusBukti(evidenceId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanInfo = "Bukti digital berhasil dihapus.")
+                    }
+                    muatDaftarBukti()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
 }
