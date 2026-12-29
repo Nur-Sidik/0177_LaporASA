@@ -49,6 +49,79 @@ class BerandaViewModel(
 
     fun muatRingkasan() {
         viewModelScope.launch {
+            val sesi = repositoriAuth.ambilSesiSaatIni()
+            val userId = sesi.userId ?: 0
+            val role = sesi.role.orEmpty()
+
+            _uiState.update {
+                it.copy(
+                    sedangMemuat = true,
+                    role = role,
+                    inisial = sesi.inisial.orEmpty(),
+                    pesanError = null
+                )
+            }
+
+            when (val hasil = repositoriAduan.ambilDaftarAduan(page = 1, limit = 20)) {
+                is HasilApi.Sukses -> {
+                    val daftar = hasil.data
+                    val totalMeta = hasil.meta?.total_data ?: daftar.size
+
+                    val unreadMap = coroutineScope {
+                        daftar.take(10).map { aduan ->
+                            async {
+                                aduan.id to if (userId > 0) {
+                                    repositoriPesan.hitungPesanBelumDibaca(aduan.id, userId)
+                                } else {
+                                    0
+                                }
+                            }
+                        }.awaitAll().toMap()
+                    }
+
+                    val menunggu = daftar.count { it.status == StatusAduan.SUBMITTED }
+                    val diproses = daftar.count {
+                        it.status == StatusAduan.VERIFIED ||
+                                it.status == StatusAduan.IN_INVESTIGATION
+                    }
+                    val selesai = daftar.count {
+                        it.status == StatusAduan.RESOLVED ||
+                                it.status == StatusAduan.ESCALATED
+                    }
+
+                    val antrean = if (role == PeranPengguna.SATGAS_BEM) {
+                        daftar.count { it.handler_id == null }
+                    } else {
+                        0
+                    }
+                    val kasusSaya = if (role == PeranPengguna.SATGAS_BEM) {
+                        daftar.count { it.handler_id == userId }
+                    } else {
+                        0
+                    }
+
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuat = false,
+                            totalAduan = totalMeta,
+                            jumlahMenunggu = menunggu,
+                            jumlahDiproses = diproses,
+                            jumlahSelesai = selesai,
+                            jumlahAntrean = antrean,
+                            jumlahKasusSaya = kasusSaya,
+                            totalPesanBelumDibaca = unreadMap.values.sum(),
+                            daftarTerbaru = daftar.take(5),
+                            unreadPerAduan = unreadMap
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
     }
 
     fun bersihkanError() {
