@@ -194,4 +194,83 @@ class DetailAduanViewModel(
         }
     }
 
+    fun kirimUbahStatus(onBerhasil: () -> Unit = {}) {
+        val state = _uiState.value
+        val aduan = state.aduan ?: return
+        if (state.sedangMemproses || !state.adalahPenangan) return
+
+        val errorValidasi = Validator.validasiFormUbahStatus(
+            statusSaatIni = aduan.status,
+            statusTarget = state.statusDipilih,
+            notes = state.catatanStatus
+        )
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update { it.copy(errorStatus = errorValidasi) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMemproses = true, errorStatus = emptyMap(), pesanError = null)
+            }
+            when (
+                val hasil = repositoriAduan.ubahStatusAduan(
+                    reportId = reportId,
+                    statusTujuan = state.statusDipilih,
+                    catatan = state.catatanStatus
+                )
+            ) {
+                is HasilApi.Sukses -> {
+                    val opsiBaru = StatusAduan.opsiTransisiBerikutnya(hasil.data.status)
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            aduan = hasil.data,
+                            statusDipilih = opsiBaru.firstOrNull().orEmpty(),
+                            catatanStatus = "",
+                            pesanInfo = "Status aduan berhasil diperbarui."
+                        )
+                    }
+                    onBerhasil()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            errorStatus = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun simpanTandaTerimaTiket() {
+        val aduan = _uiState.value.aduan ?: return
+        if (_uiState.value.sedangMemproses) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemproses = true, pesanError = null) }
+            when (val hasil = repositoriBukti.simpanTandaTerimaTiket(aduan)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            pesanInfo = "Tanda terima tersimpan: ${hasil.data.namaFile}"
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemproses = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
 }
