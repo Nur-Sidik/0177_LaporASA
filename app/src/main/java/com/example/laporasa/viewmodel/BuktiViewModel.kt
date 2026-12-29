@@ -137,4 +137,45 @@ class BuktiViewModel(
         }
     }
 
+    fun pilihBerkas(uri: Uri) {
+        viewModelScope.launch {
+            when (val cek = fileStorageHelper.siapkanBerkasUntukUpload(uri)) {
+                is HasilApi.Sukses -> {
+                    val info = cek.data
+                    // Hapus file cache pravalidasi agar tidak menumpuk bila pengguna batal mengunggah
+                    info.fileTemp.delete()
+                    _uiState.update { state ->
+                        state.copy(
+                            uriTerpilih = uri,
+                            namaFileTerpilih = info.namaAsli,
+                            ukuranFileTerpilih = info.ukuranByte,
+                            errorUpload = state.errorUpload - "file",
+                            pesanError = null
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            uriTerpilih = null,
+                            namaFileTerpilih = null,
+                            ukuranFileTerpilih = null,
+                            errorUpload = state.errorUpload + ("file" to cek.pesan)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun ubahDeskripsiUpload(nilai: String) {
+        _uiState.update {
+            it.copy(
+                deskripsiUpload = nilai,
+                errorUpload = it.errorUpload - "deskripsi",
+                pesanError = null
+            )
+        }
+    }
+
 }
