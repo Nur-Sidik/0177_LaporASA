@@ -71,3 +71,48 @@ data class KonsultasiUiState(
     fun bolehTarikPesan(pesan: DataPesan): Boolean =
         pesan.sender_id == userId && !pesan.is_deleted && !pesan.is_auto_reply
 }
+
+class KonsultasiViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repositoriAuth: RepositoriAuth,
+    private val repositoriAduan: RepositoriAduan,
+    private val repositoriPesan: RepositoriPesan
+) : ViewModel() {
+
+    private val reportId: Int = savedStateHandle.get<Int>("reportId") ?: 0
+
+    private val _uiState = MutableStateFlow(
+        KonsultasiUiState(
+            reportId = reportId,
+            userId = repositoriAuth.ambilSesiSaatIni().userId ?: 0,
+            role = repositoriAuth.ambilSesiSaatIni().role.orEmpty()
+        )
+    )
+    val uiState: StateFlow<KonsultasiUiState> = _uiState.asStateFlow()
+
+    private var jobPolling: Job? = null
+    private var jobCari: Job? = null
+    private var hitungSiklusPolling = 0
+    private var counterIdLokal = 1L
+
+    init {
+        muatAwal()
+    }
+
+    fun muatAwal() {
+        if (reportId <= 0) {
+            _uiState.update { it.copy(pesanError = "ID aduan tidak valid.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            val hasilAduan = repositoriAduan.ambilDetailAduan(reportId)
+            if (hasilAduan is HasilApi.Sukses) {
+                _uiState.update { it.copy(aduan = hasilAduan.data) }
+            }
+            muatUlangPenuh(tampilkanLoading = false)
+            _uiState.update { it.copy(sedangMemuat = false) }
+        }
+    }
+
+}
