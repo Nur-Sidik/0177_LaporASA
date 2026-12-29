@@ -100,4 +100,67 @@ class DaftarAduanViewModel(
         muatHalaman(halaman = 1, tambahKeDaftar = false)
     }
 
+    fun muatUlang() {
+        muatHalaman(halaman = 1, tambahKeDaftar = false)
+    }
+
+    fun muatHalamanBerikutnya() {
+        val state = _uiState.value
+        if (state.sedangMemuat || state.sedangMuatLagi || !state.bisaMuatLagi) return
+        muatHalaman(halaman = state.halamanSaatIni + 1, tambahKeDaftar = true)
+    }
+
+    private fun muatHalaman(halaman: Int, tambahKeDaftar: Boolean) {
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
+            val stateAwal = _uiState.value
+            _uiState.update {
+                if (tambahKeDaftar) {
+                    it.copy(sedangMuatLagi = true, pesanError = null)
+                } else {
+                    it.copy(sedangMemuat = true, pesanError = null)
+                }
+            }
+
+            val hasil = repositoriAduan.ambilDaftarAduan(
+                query = stateAwal.query,
+                status = stateAwal.filterStatus,
+                page = halaman,
+                limit = 20
+            )
+
+            when (hasil) {
+                is HasilApi.Sukses -> {
+                    val dataBaru = hasil.data
+                    val gabungan = if (tambahKeDaftar) {
+                        (stateAwal.semuaAduan + dataBaru).distinctBy { it.id }
+                    } else {
+                        dataBaru
+                    }
+                    val meta = hasil.meta
+                    _uiState.update {
+                        it.copy(
+                            semuaAduan = gabungan,
+                            halamanSaatIni = meta?.page ?: halaman,
+                            totalHalaman = meta?.total_pages ?: 1,
+                            totalData = meta?.total_data ?: gabungan.size,
+                            sedangMemuat = false,
+                            sedangMuatLagi = false
+                        )
+                    }
+                    muatBadgePesanBelumDibaca(dataBaru)
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuat = false,
+                            sedangMuatLagi = false,
+                            pesanError = hasil.pesan
+                        )
+                    }
+                }
+            }
+        }
+    }
+
 }
