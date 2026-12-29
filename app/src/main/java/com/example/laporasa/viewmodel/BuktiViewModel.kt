@@ -78,4 +78,36 @@ class BuktiViewModel(
     )
     val uiState: StateFlow<BuktiUiState> = _uiState.asStateFlow()
 
+    private var jobCari: Job? = null
+
+    init {
+        muatSemua()
+    }
+
+    fun muatSemua() {
+        if (reportId <= 0) {
+            _uiState.update { it.copy(pesanError = "ID aduan tidak valid.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            val hasilAduan = repositoriAduan.ambilDetailAduan(reportId)
+            if (hasilAduan is HasilApi.Sukses) {
+                _uiState.update { it.copy(aduan = hasilAduan.data) }
+            }
+            when (val hasilBukti = repositoriBukti.ambilDaftarBukti(reportId, _uiState.value.query)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, daftarBukti = hasilBukti.data)
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasilBukti.pesan)
+                    }
+                }
+            }
+        }
+    }
+
 }
