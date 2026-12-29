@@ -34,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -60,6 +61,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.laporasa.modeldata.DataLog
 import com.example.laporasa.util.FormatTanggal
+import com.example.laporasa.util.Validator
 import com.example.laporasa.view.komponen.DialogKonfirmasi
 import com.example.laporasa.view.komponen.KomponenSearchBar
 import com.example.laporasa.view.komponen.TampilanError
@@ -68,6 +70,7 @@ import com.example.laporasa.view.komponen.TampilanLoading
 import com.example.laporasa.viewmodel.FilterStatusLog
 import com.example.laporasa.viewmodel.LinimasaViewModel
 import com.example.laporasa.viewmodel.PenyediaViewModel
+import java.time.Instant
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,13 +115,33 @@ fun HalamanLinimasa(
     }
 
     if (tampilDatePickerFilter) {
-        val millisAwal = remember(uiState.filterTanggal) {
+        val hariIni = remember { FormatTanggal.tanggalHariIniWib() }
+        val rentangTahunLinimasa = remember(hariIni.year) {
+            Validator.TAHUN_MIN_KEJADIAN..(hariIni.year + 1)
+        }
+        val millisAwal = remember(uiState.filterTanggal, rentangTahunLinimasa) {
             FormatTanggal.parseTanggalApi(uiState.filterTanggal)
+                ?.takeIf { it.year in rentangTahunLinimasa }
                 ?.atStartOfDay(ZoneId.of("UTC"))
                 ?.toInstant()
                 ?.toEpochMilli()
         }
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = millisAwal)
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = millisAwal,
+            yearRange = rentangTahunLinimasa,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val hariDipilih = Instant.ofEpochMilli(utcTimeMillis)
+                        .atZone(ZoneId.of("UTC"))
+                        .toLocalDate()
+                    return hariDipilih.year in rentangTahunLinimasa
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    return year in rentangTahunLinimasa
+                }
+            }
+        )
         DatePickerDialog(
             onDismissRequest = { tampilDatePickerFilter = false },
             confirmButton = {
