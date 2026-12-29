@@ -52,4 +52,45 @@ class HotlineViewModel(
         muatHotline()
     }
 
+    fun muatHotline() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.ambilHotline(_uiState.value.query)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, daftarHotline = hasil.data)
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun ubahQuery(nilai: String) {
+        _uiState.update { it.copy(query = nilai) }
+        jobCari?.cancel()
+        jobCari = viewModelScope.launch {
+            delay(350)
+            muatHotline()
+        }
+    }
+
+    fun siapkanFormTambah() {
+        _uiState.update {
+            it.copy(
+                idSedangDiedit = null,
+                unitName = "",
+                kategori = KategoriDirektori.HOTLINE.first(),
+                phoneNumber = "",
+                operationalHours = "",
+                errorField = emptyMap(),
+                pesanError = null
+            )
+        }
+    }
+
 }
