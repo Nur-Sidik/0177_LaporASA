@@ -10,3 +10,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class SesiUiState(
+    val memuatAwal: Boolean = true,
+    val sesi: SesiPengguna = SesiPengguna(),
+    val sedangLogout: Boolean = false,
+    val pesanError: String? = null
+)
