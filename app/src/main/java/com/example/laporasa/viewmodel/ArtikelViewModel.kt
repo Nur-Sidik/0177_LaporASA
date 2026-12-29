@@ -96,4 +96,52 @@ class ArtikelViewModel(
             }
         }
     }
+
+    fun ubahQuery(nilai: String) {
+        _uiState.update { it.copy(query = nilai) }
+        jobCari?.cancel()
+        jobCari = viewModelScope.launch {
+            delay(350)
+            muatArtikel()
+        }
+    }
+
+    fun siapkanFormTambah() {
+        _uiState.update {
+            it.copy(
+                idSedangDiedit = null,
+                judul = "",
+                kategori = KategoriDirektori.ARTIKEL.first(),
+                konten = "",
+                errorField = emptyMap(),
+                pesanError = null
+            )
+        }
+    }
+
+    fun siapkanFormEdit(articleId: Int) {
+        viewModelScope.launch {
+            val cached = _uiState.value.daftarArtikel.find { it.id == articleId }
+            if (cached != null) {
+                isiForm(cached)
+                return@launch
+            }
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriDirektori.ambilArtikel()) {
+                is HasilApi.Sukses -> {
+                    _uiState.update { it.copy(sedangMemuat = false, daftarArtikel = hasil.data) }
+                    val target = hasil.data.find { it.id == articleId }
+                    if (target != null) {
+                        isiForm(target)
+                    } else {
+                        _uiState.update { it.copy(pesanError = "Artikel edukasi tidak ditemukan.") }
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update { it.copy(sedangMemuat = false, pesanError = hasil.pesan) }
+                }
+            }
+        }
+    }
+
 }
