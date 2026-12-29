@@ -60,9 +60,14 @@ data class DetailAduanUiState(
             return if (isSatgas) {
                 data.identitasPelaporUntukSatgas()
             } else {
-                data.reporter?.nama_lengkap?.takeIf { it.isNotBlank() }
+                val nama = data.reporter?.nama_lengkap?.takeIf { it.isNotBlank() }
                     ?: data.reporter?.inisial
                     ?: "-"
+                if (data.is_anonymous && nama != "-") {
+                    "$nama (Disamarkan ke Satgas)"
+                } else {
+                    nama
+                }
             }
         }
 }
