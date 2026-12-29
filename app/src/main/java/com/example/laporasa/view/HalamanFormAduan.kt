@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,6 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.laporasa.modeldata.DataAduan
+import com.example.laporasa.modeldata.KategoriAduan
 import com.example.laporasa.util.FormatTanggal
 import com.example.laporasa.util.Validator
 import com.example.laporasa.view.komponen.TampilanError
@@ -78,20 +82,31 @@ fun HalamanFormAduan(
     }
 
     if (tampilDatePicker) {
-        val millisAwal = remember(uiState.tanggalKejadian) {
+        val hariIni = remember { FormatTanggal.tanggalHariIniWib() }
+        val rentangTahunAduan = remember(hariIni.year) {
+            Validator.TAHUN_MIN_KEJADIAN..hariIni.year
+        }
+        val millisAwal = remember(uiState.tanggalKejadian, rentangTahunAduan) {
             FormatTanggal.parseTanggalApi(uiState.tanggalKejadian)
+                ?.takeIf { it.year in rentangTahunAduan }
                 ?.atStartOfDay(ZoneId.of("UTC"))
                 ?.toInstant()
                 ?.toEpochMilli()
         }
         val datePickerState = rememberDatePickerState(
             initialSelectedDateMillis = millisAwal,
+            yearRange = rentangTahunAduan,
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val hariDipilih = Instant.ofEpochMilli(utcTimeMillis)
                         .atZone(ZoneId.of("UTC"))
                         .toLocalDate()
-                    return !hariDipilih.isAfter(FormatTanggal.tanggalHariIniWib())
+                    return hariDipilih.year in rentangTahunAduan &&
+                            !hariDipilih.isAfter(hariIni)
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    return year in rentangTahunAduan
                 }
             }
         )
@@ -195,14 +210,29 @@ fun HalamanFormAduan(
                         enabled = !uiState.sedangMengirim
                     )
 
-                    TextFieldValidasi(
-                        label = "Kategori",
-                        value = uiState.kategori,
-                        onValueChange = viewModel::ubahKategori,
-                        errorText = uiState.errorField["kategori"],
-                        helperText = "Contoh: Pelecehan Verbal, Fisik, Siber • ${uiState.kategori.trim().length}/${Validator.MAKS_KATEGORI_ADUAN} karakter",
-                        enabled = !uiState.sedangMengirim
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Kategori Aduan",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(KategoriAduan.DAFTAR) { kat ->
+                                FilterChip(
+                                    selected = uiState.kategori == kat,
+                                    onClick = { viewModel.ubahKategori(kat) },
+                                    enabled = !uiState.sedangMengirim,
+                                    label = { Text(text = kat) }
+                                )
+                            }
+                        }
+                        uiState.errorField["kategori"]?.let { errKat ->
+                            Text(
+                                text = errKat,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
 
                     val errorTanggal = uiState.errorField["tanggal_kejadian"]
                     OutlinedTextField(
@@ -237,7 +267,9 @@ fun HalamanFormAduan(
                                     color = MaterialTheme.colorScheme.error
                                 )
                             } else {
-                                Text(text = "Format YYYY-MM-DD, tidak boleh tanggal masa depan")
+                                Text(
+                                    text = "Rentang ${Validator.TAHUN_MIN_KEJADIAN}–${FormatTanggal.tanggalHariIniWib().year}, tidak boleh tanggal masa depan"
+                                )
                             }
                         }
                     )
