@@ -331,4 +331,9 @@ class KonsultasiViewModel(
         hentikanPolling()
         super.onCleared()
     }
+
+    companion object {
+        private const val INTERVAL_POLLING_MS = 3_000L
+        private const val SIKLUS_SYNC_PENUH = 4
+    }
 }
