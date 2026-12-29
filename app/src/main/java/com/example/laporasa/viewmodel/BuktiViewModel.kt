@@ -324,4 +324,30 @@ class BuktiViewModel(
             }
         }
     }
+
+    fun simpanSalinanKeLokal(bukti: DataBukti) {
+        if (_uiState.value.sedangMengirim) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, pesanError = null) }
+            when (val hasil = repositoriBukti.simpanSalinanDariServer(bukti)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            pesanInfo = "Tersimpan di Berkas Lokal: ${hasil.data.namaFile}"
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMengirim = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
 }
