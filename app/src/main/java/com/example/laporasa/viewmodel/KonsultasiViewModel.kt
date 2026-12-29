@@ -115,4 +115,70 @@ class KonsultasiViewModel(
         }
     }
 
+    fun mulaiPolling() {
+        if (jobPolling?.isActive == true || reportId <= 0) return
+        jobPolling = viewModelScope.launch {
+            while (isActive) {
+                delay(INTERVAL_POLLING_MS)
+                hitungSiklusPolling++
+                // Muat ulang penuh tiap ~12 detik agar status is_read & is_deleted ikut sinkron
+                if (hitungSiklusPolling % SIKLUS_SYNC_PENUH == 0) {
+                    muatUlangPenuh(tampilkanLoading = false)
+                } else {
+                    ambilPesanBaruInkremental()
+                }
+            }
+        }
+    }
+
+    fun hentikanPolling() {
+        jobPolling?.cancel()
+        jobPolling = null
+    }
+
+    fun muatUlangPenuh(tampilkanLoading: Boolean = true) {
+        if (reportId <= 0) return
+        viewModelScope.launch {
+            if (tampilkanLoading) {
+                _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            }
+            when (val hasil = repositoriPesan.ambilPesan(reportId)) {
+                is HasilApi.Sukses -> {
+                    val terurut = hasil.data.distinctBy { it.id }.sortedBy { it.id }
+                    _uiState.update {
+                        it.copy(
+                            daftarPesan = terurut,
+                            sedangMemuat = if (tampilkanLoading) false else it.sedangMemuat
+                        )
+                    }
+                    tandaiBacaJikaPerlu(terurut)
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuat = if (tampilkanLoading) false else it.sedangMemuat,
+                            pesanError = if (tampilkanLoading) hasil.pesan else it.pesanError
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun ambilPesanBaruInkremental() {
+        val lastId = _uiState.value.daftarPesan.maxOfOrNull { it.id } ?: 0
+        val hasil = repositoriPesan.ambilPesan(
+            reportId = reportId,
+            afterId = lastId.takeIf { it > 0 }
+        )
+        if (hasil is HasilApi.Sukses && hasil.data.isNotEmpty()) {
+            val gabungan = (_uiState.value.daftarPesan + hasil.data)
+                .associateBy { it.id }
+                .values
+                .sortedBy { it.id }
+            _uiState.update { it.copy(daftarPesan = gabungan) }
+            tandaiBacaJikaPerlu(hasil.data)
+        }
+    }
+
 }
