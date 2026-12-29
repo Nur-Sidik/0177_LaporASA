@@ -1,5 +1,6 @@
 package com.example.laporasa.util
 
+import com.example.laporasa.modeldata.KategoriAduan
 import com.example.laporasa.modeldata.KategoriDirektori
 import com.example.laporasa.modeldata.StatusAduan
 import java.util.Locale
@@ -12,10 +13,15 @@ object Validator {
     const val MIN_PASSWORD = 8
     const val MAKS_PASSWORD = 72
 
+    const val MIN_JUDUL_ADUAN = 5
     const val MAKS_JUDUL_ADUAN = 150
     const val MAKS_KATEGORI_ADUAN = 60
+    const val MIN_LOKASI_ADUAN = 3
     const val MAKS_LOKASI_ADUAN = 200
     const val MAKS_KRONOLOGI_BYTE = 60_000
+    const val MIN_HURUF_KRONOLOGI = 15
+    const val MIN_KATA_KRONOLOGI = 3
+    const val TAHUN_MIN_KEJADIAN = 2020
 
     const val MAKS_UKURAN_BUKTI_BYTE = 5L * 1024L * 1024L
     const val MAKS_DESKRIPSI_BUKTI = 255
@@ -31,8 +37,15 @@ object Validator {
     const val MAKS_KATEGORI_ARTIKEL = 60
 
     private val REGEX_ANGKA_11 = Regex("^\\d{11}$")
-    private val REGEX_EMAIL = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$")
+    private val REGEX_NAMA = Regex("^[A-Za-z]+(?:(?:\\.\\s*|['’-]\\s*|\\s+)[A-Za-z]+)*\\.?$")
+    private val REGEX_EMAIL = Regex(
+        "^[A-Za-z0-9_%+-]+(?:\\.[A-Za-z0-9_%+-]+)*@[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*(?:\\.[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*)*\\.[A-Za-z]{2,}$"
+    )
     private val REGEX_NOMOR_TELEPON = Regex("^\\+?\\d+$")
+    private val REGEX_HURUF_ASCII = Regex("[A-Za-z]")
+    private val REGEX_SPAM_HURUF = Regex("([a-z])\\1{4,}", RegexOption.IGNORE_CASE)
+    private val REGEX_SPASI = Regex("\\s+")
+    private val REGEX_FORMAT_TANGGAL = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
     private val EKSTENSI_TO_MIME = mapOf(
         ".jpg" to "image/jpeg",
@@ -40,6 +53,12 @@ object Validator {
         ".png" to "image/png",
         ".pdf" to "application/pdf"
     )
+
+    private fun hitungHuruf(teks: String): Int =
+        teks.count { it in 'A'..'Z' || it in 'a'..'z' }
+
+    private fun hitungKataBerhuruf(teks: String): Int =
+        teks.split(REGEX_SPASI).count { kata -> REGEX_HURUF_ASCII.containsMatchIn(kata) }
 
     fun normalisasiEmail(email: String): String = email.trim().lowercase(Locale.ROOT)
 
@@ -56,6 +75,9 @@ object Validator {
         val bersih = nama.trim()
         if (bersih.isEmpty()) return "Nama lengkap wajib diisi."
         if (bersih.length > MAKS_NAMA_LENGKAP) return "Nama lengkap maksimal $MAKS_NAMA_LENGKAP karakter."
+        if (bersih.count { it.isLetter() } < 2 || !REGEX_NAMA.matches(bersih)) {
+            return "Nama lengkap hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung."
+        }
         return null
     }
 
@@ -102,21 +124,32 @@ object Validator {
     fun validasiJudulAduan(judul: String): String? {
         val bersih = judul.trim()
         if (bersih.isEmpty()) return "Judul aduan wajib diisi."
+        if (bersih.length < MIN_JUDUL_ADUAN) return "Judul aduan minimal $MIN_JUDUL_ADUAN karakter."
         if (bersih.length > MAKS_JUDUL_ADUAN) return "Judul aduan maksimal $MAKS_JUDUL_ADUAN karakter."
+        if (hitungHuruf(bersih) < 3) {
+            return "Judul aduan harus mengandung huruf yang jelas, bukan angka atau simbol saja."
+        }
+        if (REGEX_SPAM_HURUF.containsMatchIn(bersih)) return "Judul aduan tidak valid."
         return null
     }
 
     fun validasiKategoriAduan(kategori: String): String? {
         val bersih = kategori.trim()
-        if (bersih.isEmpty()) return "Kategori wajib diisi."
+        if (bersih.isEmpty()) return "Kategori wajib dipilih."
         if (bersih.length > MAKS_KATEGORI_ADUAN) return "Kategori maksimal $MAKS_KATEGORI_ADUAN karakter."
+        if (bersih !in KategoriAduan.DAFTAR) {
+            return "Pilih kategori: ${KategoriAduan.DAFTAR.joinToString(", ")}."
+        }
         return null
     }
 
     fun validasiLokasiAduan(lokasi: String): String? {
         val bersih = lokasi.trim()
         if (bersih.isEmpty()) return "Lokasi kejadian wajib diisi."
+        if (bersih.length < MIN_LOKASI_ADUAN) return "Lokasi kejadian minimal $MIN_LOKASI_ADUAN karakter."
         if (bersih.length > MAKS_LOKASI_ADUAN) return "Lokasi kejadian maksimal $MAKS_LOKASI_ADUAN karakter."
+        if (hitungHuruf(bersih) < 2) return "Lokasi kejadian harus mengandung huruf yang jelas."
+        if (REGEX_SPAM_HURUF.containsMatchIn(bersih)) return "Lokasi kejadian tidak valid."
         return null
     }
 
@@ -127,18 +160,25 @@ object Validator {
         if (jumlahByte > MAKS_KRONOLOGI_BYTE) {
             return "Kronologi melebihi batas $MAKS_KRONOLOGI_BYTE byte (saat ini $jumlahByte byte)."
         }
+        if (hitungHuruf(bersih) < MIN_HURUF_KRONOLOGI || hitungKataBerhuruf(bersih) < MIN_KATA_KRONOLOGI) {
+            return "Kronologi terlalu singkat. Tuliskan minimal $MIN_KATA_KRONOLOGI kata dan $MIN_HURUF_KRONOLOGI huruf agar dapat ditindaklanjuti."
+        }
         return null
     }
 
     fun validasiTanggalKejadian(tanggalApi: String): String? {
         val bersih = tanggalApi.trim()
         if (bersih.isEmpty()) return "Tanggal kejadian wajib dipilih."
-        if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(bersih)) {
+        if (!REGEX_FORMAT_TANGGAL.matches(bersih)) {
             return "Format tanggal harus YYYY-MM-DD."
         }
         val tanggal = FormatTanggal.parseTanggalApi(bersih)
             ?: return "Tanggal kejadian tidak valid."
-        if (tanggal.isAfter(FormatTanggal.tanggalHariIniWib())) {
+        val hariIni = FormatTanggal.tanggalHariIniWib()
+        if (tanggal.year < TAHUN_MIN_KEJADIAN) {
+            return "Tahun kejadian harus antara $TAHUN_MIN_KEJADIAN sampai ${hariIni.year}."
+        }
+        if (tanggal.isAfter(hariIni)) {
             return "Tanggal kejadian tidak boleh di masa depan."
         }
         return null
