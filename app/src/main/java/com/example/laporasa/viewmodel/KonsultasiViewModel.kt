@@ -322,4 +322,13 @@ class KonsultasiViewModel(
             }
         }
     }
+
+    fun bersihkanPesan() {
+        _uiState.update { it.copy(pesanError = null, pesanInfo = null) }
+    }
+
+    override fun onCleared() {
+        hentikanPolling()
+        super.onCleared()
+    }
 }
