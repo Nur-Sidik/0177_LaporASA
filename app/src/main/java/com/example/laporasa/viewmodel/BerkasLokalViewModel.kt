@@ -31,3 +31,29 @@ data class BerkasLokalUiState(
             semuaBerkas.filter { it.kategori == filterKategori }
         }
 }
+
+class BerkasLokalViewModel(
+    private val repositoriBukti: RepositoriBukti,
+    private val fileStorageHelper: FileStorageHelper
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(BerkasLokalUiState())
+    val uiState: StateFlow<BerkasLokalUiState> = _uiState.asStateFlow()
+
+    init {
+        muatBerkas()
+    }
+
+    fun muatBerkas() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true) }
+            val daftar = withContext(Dispatchers.IO) {
+                repositoriBukti.ambilDaftarBerkasLokal()
+            }
+            _uiState.update {
+                it.copy(sedangMemuat = false, semuaBerkas = daftar)
+            }
+        }
+    }
+
+}
