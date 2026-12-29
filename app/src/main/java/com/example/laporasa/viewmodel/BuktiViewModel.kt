@@ -178,4 +178,66 @@ class BuktiViewModel(
         }
     }
 
+    fun ubahSimpanSalinanLokal(aktif: Boolean) {
+        _uiState.update { it.copy(simpanSalinanLokal = aktif) }
+    }
+
+    fun unggahBukti() {
+        val state = _uiState.value
+        if (state.sedangMengirim || !state.bolehUpload) return
+
+        val errorMap = mutableMapOf<String, String>()
+        if (state.uriTerpilih == null) {
+            errorMap["file"] = "Berkas bukti wajib dipilih."
+        }
+        Validator.validasiDeskripsiBukti(state.deskripsiUpload)?.let {
+            errorMap["deskripsi"] = it
+        }
+        if (errorMap.isNotEmpty()) {
+            _uiState.update { it.copy(errorUpload = errorMap) }
+            return
+        }
+
+        val uri = state.uriTerpilih ?: return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorUpload = emptyMap(), pesanError = null)
+            }
+            when (val hasil = repositoriBukti.unggahBukti(reportId, uri, state.deskripsiUpload)) {
+                is HasilApi.Sukses -> {
+                    var infoTambahan = "Bukti digital berhasil diunggah."
+                    if (state.simpanSalinanLokal) {
+                        val simpan = repositoriBukti.simpanSalinanDariUri(
+                            uri = uri,
+                            namaTujuan = hasil.data.file_name
+                        )
+                        if (simpan is HasilApi.Sukses) {
+                            infoTambahan = "Bukti diunggah & salinan disimpan ke Berkas Lokal."
+                        }
+                    }
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            uriTerpilih = null,
+                            namaFileTerpilih = null,
+                            ukuranFileTerpilih = null,
+                            deskripsiUpload = "",
+                            pesanInfo = infoTambahan
+                        )
+                    }
+                    muatDaftarBukti()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorUpload = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
 }
