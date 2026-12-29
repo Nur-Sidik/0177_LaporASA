@@ -144,4 +144,34 @@ class ArtikelViewModel(
         }
     }
 
+    private fun isiForm(data: DataArtikel) {
+        _uiState.update {
+            it.copy(
+                idSedangDiedit = data.id,
+                judul = data.judul,
+                kategori = data.kategori,
+                konten = data.konten,
+                errorField = emptyMap(),
+                pesanError = null
+            )
+        }
+    }
+
+    fun ubahJudul(nilai: String) {
+        _uiState.update {
+            it.copy(judul = nilai, errorField = it.errorField - "judul", pesanError = null)
+        }
+    }
+
+    fun ubahKategori(nilai: String) {
+        _uiState.update {
+            it.copy(kategori = nilai, errorField = it.errorField - "kategori", pesanError = null)
+        }
+    }
+
+    fun ubahKonten(nilai: String) {
+        _uiState.update {
+            it.copy(konten = nilai, errorField = it.errorField - "konten", pesanError = null)
+        }
+    }
 }
