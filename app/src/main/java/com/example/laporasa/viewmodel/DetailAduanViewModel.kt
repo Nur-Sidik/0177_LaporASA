@@ -90,4 +90,65 @@ class DetailAduanViewModel(
         muatDetail()
     }
 
+    fun muatDetail() {
+        if (reportId <= 0) {
+            _uiState.update { it.copy(pesanError = "ID aduan tidak valid.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
+            when (val hasil = repositoriAduan.ambilDetailAduan(reportId)) {
+                is HasilApi.Sukses -> {
+                    val userId = _uiState.value.userId
+                    val opsiAwal = StatusAduan.opsiTransisiBerikutnya(hasil.data.status)
+                    val unread = if (userId > 0) {
+                        repositoriPesan.hitungPesanBelumDibaca(reportId, userId)
+                    } else {
+                        0
+                    }
+                    _uiState.update { state ->
+                        val statusTetap = state.statusDipilih.takeIf { it in opsiAwal }
+                            ?: opsiAwal.firstOrNull().orEmpty()
+                        state.copy(
+                            sedangMemuat = false,
+                            aduan = hasil.data,
+                            jumlahPesanBelumDibaca = unread,
+                            statusDipilih = statusTetap
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemuat = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
+    fun hapusAduan(onBerhasil: () -> Unit) {
+        val state = _uiState.value
+        if (state.sedangMemproses || !state.bolehEditAtauBatal) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemproses = true, pesanError = null) }
+            when (val hasil = repositoriAduan.hapusAduan(reportId)) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            pesanInfo = "Aduan berhasil dibatalkan."
+                        )
+                    }
+                    onBerhasil()
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(sedangMemproses = false, pesanError = hasil.pesan)
+                    }
+                }
+            }
+        }
+    }
+
 }
