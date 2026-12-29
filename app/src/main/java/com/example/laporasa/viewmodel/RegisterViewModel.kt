@@ -61,4 +61,61 @@ class RegisterViewModel(
             )
         }
     }
+
+    fun kirimRegister() {
+        val state = _uiState.value
+        if (state.sedangMengirim) return
+
+        val errorValidasi = Validator.validasiFormRegister(
+            nim = state.nim,
+            namaLengkap = state.namaLengkap,
+            email = state.email,
+            password = state.password
+        )
+        if (errorValidasi.isNotEmpty()) {
+            _uiState.update {
+                it.copy(errorField = errorValidasi, pesanError = null)
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMengirim = true, errorField = emptyMap(), pesanError = null)
+            }
+            when (
+                val hasil = repositoriAuth.register(
+                    nim = state.nim,
+                    namaLengkap = state.namaLengkap,
+                    email = state.email,
+                    password = state.password
+                )
+            ) {
+                is HasilApi.Sukses -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            registerBerhasil = true,
+                            pesanSukses = hasil.pesan.ifBlank {
+                                "Akun berhasil dibuat. Silakan masuk menggunakan email dan kata sandi Anda."
+                            }
+                        )
+                    }
+                }
+                is HasilApi.Gagal -> {
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorField = hasil.errorField,
+                            pesanError = if (hasil.errorField.isEmpty()) hasil.pesan else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun konsumsiNavigasiRegister() {
+        _uiState.update { it.copy(registerBerhasil = false, pesanSukses = null) }
+    }
 }
