@@ -42,4 +42,19 @@ data class BuktiUiState(
     val errorEdit: Map<String, String> = emptyMap(),
     val pesanError: String? = null,
     val pesanInfo: String? = null
-)
+) {
+    val adalahPemilik: Boolean
+        get() = aduan != null &&
+                role == PeranPengguna.MAHASISWA &&
+                aduan.reporter_id == userId
+
+    val bolehUpload: Boolean
+        get() = adalahPemilik
+
+    val bolehEditDeskripsi: Boolean
+        get() = adalahPemilik &&
+                (aduan?.status == StatusAduan.SUBMITTED || aduan?.status == StatusAduan.VERIFIED)
+
+    val bolehHapus: Boolean
+        get() = adalahPemilik && aduan?.status == StatusAduan.SUBMITTED
+}
