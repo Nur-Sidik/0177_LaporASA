@@ -22,3 +22,17 @@ data class RegisterUiState(
     val sedangMengirim: Boolean = false,
     val registerBerhasil: Boolean = false
 )
+
+class RegisterViewModel(
+    private val repositoriAuth: RepositoriAuth
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(RegisterUiState())
+    val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
+
+    fun ubahNim(nilai: String) {
+        _uiState.update {
+            it.copy(nim = nilai, errorField = it.errorField - "nim", pesanError = null)
+        }
+    }
+}
